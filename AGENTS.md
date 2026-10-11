@@ -15,7 +15,7 @@
 
 - [x] 階段一：三技能成形（project-init / startup / shutdown）＋ README 說明
 - [x] 階段二：本專案自身完成初始化（AGENTS.md ＋ handoff.md ＋ git ＋ Obsidian）
-- [ ] 階段三：跨電腦實測（在另一台電腦「開工／收工」驗證流程；**現在也包含 macOS 實測**）
+- [ ] 階段三：跨電腦實測（在另一台電腦「開工／收工」驗證流程；**現在也包含 macOS 與 Windows on ARM（RTX Spark 筆電）實測**——ARM 的修正 2026-10-11 已依套件解析結果先做，規則見 `platform.md`〈Windows on ARM〉）
 - [ ] 階段四：依實測回饋調整技能內容——**已有第一批（2026-09-20，Windows 端就測得出來的部分）**：`startup` 加藍圖檔前置檢查、`shutdown` 加刪除閘門，兩者都來自雲端硬碟同步殘留事件；其餘仍待階段三的 macOS 回饋
 - [x] 階段五：既有 30 個專案依「時效性」規則整理完畢（`AGENTS.md` 移除 17 個 `## 最近進度`、30 個補上職責護欄；`handoff.md` 的 ⚠️ 從約 180 條分流到 33 條；缺漏的歷史先回填 Obsidian 才刪）
 - [x] 階段七：全 `agents/` 移除原作者頻道品牌署名（8 個 repo 已改）——`LICENSE`／`LICENSE-ASSETS.md` 與各 repo 一句原作者歸屬保留，`sensebar-agent-knowledge-vault-builder` 整個 repo 例外不動

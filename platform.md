@@ -147,6 +147,8 @@ $skills = Join-Path $HOME '.claude/skills'      # 正斜線兩平台都吃
 
 - **判斷架構看作業系統，不看 pwsh 自己**：`[Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64'`。x64 版 pwsh 在 ARM 上模擬執行時，`ProcessArchitecture` 會回報 `X64`
 - **x64 程式靠 Prism 模擬照樣能跑**（Tesseract、只出 x64 的 Electron 打包、puppeteer 的 Chrome），只是比較慢——這類不算壞，不用改
-- **會真的壞的是「看到 NVIDIA 就走 CUDA」的寫死**：PyTorch 的 `cu128` 這類索引沒有 `win_arm64` wheel，指定 `--index-url` 後 uv 不會去別處找，直接安裝失敗。ARM 上一律先走 CPU、明說原因，等官方 wheel 出來再改
+- **會真的壞的是「看到 NVIDIA 就走 CUDA」的寫死**：PyTorch 的 `cu128` 這類索引沒有 `win_arm64` wheel，指定 `--index-url` 後 uv 不會去別處找，直接安裝失敗
+- **「改走 CPU」還不夠，Python 環境本身可能就建不起來**：原生 ARM64 的 Python 會去找 `win_arm64` wheel，而很多套件沒有——`torchaudio`（官方索引連 CPU 版都沒有）、`pyarrow`、`tiktoken`、`soxr`、PyMuPDF 舊版、新版 `cryptography`。沒有 wheel 就退回原始碼編譯，ARM 上幾乎必敗。**Python 專案在 ARM 上預設建 x64 環境**：`uv venv --python cpython-3.12-windows-x86_64-none`，整個環境靠 Prism 模擬（GPU 用不到，走 CPU）。要不要改原生，用 `uv pip compile <需求> --python-platform aarch64-pc-windows-msvc --python-version 3.12` 解析後逐一查 wheel，全部有才改
+- **GPU 只有原生 ARM64 環境用得到**：模擬中的 x64 程式載不到 ARM64 的 NVIDIA 驅動。NVIDIA 另有開發者預覽的 PyTorch 索引（`https://pypi.nvidia.com/nvtorch_oot_nightly`，有 `win_arm64` 的 CUDA 版 torch／torchaudio／torchvision），但其他相依缺 wheel 的問題照樣在。只在相依全部解得開、且使用者同意用預覽版時才走這條
 - **RTX Spark 是統一記憶體**：`nvidia-smi` 的 `memory.total` 可能回 `[N/A]`、登錄檔的 VRAM 很小，用「VRAM ≥ N GB」篩獨顯的邏輯必然落空。照 Apple Silicon 的方式以系統記憶體比例估
 - **原生指令失敗不受 `$ErrorActionPreference = 'Stop'` 管**，安裝腳本的 `uv`／`pip` 要自己檢查 `$LASTEXITCODE`——ARM 上原生套件裝不起來的機率高，沒檢查就會一路印「安裝完成」
