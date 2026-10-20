@@ -1,5 +1,5 @@
 ---
-name: shutdown
+name: project-shutdown
 description: 收工同步助手（三層級自動偵測）。當使用者說「收工」、「結束了」、「下班」、「準備換電腦」、「同步」、「先到這裡」、「換電腦繼續做」等任何要結束工作並保存進度的請求時，請一定要使用此技能。本技能會更新 AGENTS.md 進度與 handoff.md 交接檔、git commit + push、把詳細紀錄寫進 Obsidian，確保下次（或在另一台電腦、或換一個 Agent）打開能無縫接續。
 ---
 
@@ -115,7 +115,7 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
 - ❌ 在 `AGENTS.md` 開「最近進度」之類的逐次紀錄區塊，或往裡面寫決策理由（藍圖只放長期有效的東西，否則每個 session 都要重讀一份越長越肥的流水帳）
 - ❌ 把上一版 handoff 的「⚠️ 注意事項」原封不動抄進新版（步驟 4 必須逐條分流；常設的坑要升級進 `AGENTS.md` 並從 handoff 刪掉）
 
-## 與開工（startup）的對偶關係
+## 與開工（project-startup）的對偶關係
 
 | 面向 | 收工 | 開工 |
 |------|------|------|
@@ -129,5 +129,5 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
 - 所有訊息使用**繁體中文**
 - GDrive 內的 repo 首次操作若遇 git 寫入錯誤：`git config windows.appendAtomically false`（**Windows 專屬**；macOS 沒有這個問題，設了也無效）
 - **GDrive 上的 repo，一律以 git 為準、不以檔案內容為準**：GDrive 可能回傳過期內容，導致「讀檔看起來是舊版、`git status` 卻乾淨」。判斷版本用 `git diff HEAD`／`git log`，不要靠讀檔或看時間戳。`git status` 出現 `MM` 但 `git diff HEAD` 是空的，通常只是 LF/CRLF 差異，用 `git add --renormalize .` 消掉即可
-- 本 skill 的**原始檔**在 `我的雲端硬碟/agents/cross-device-agent-skills/shutdown/`（靠 Google 雲端硬碟跨電腦同步），各家 agent 的安裝副本是它的複本。一律改原始檔，改完說「**同步技能**」交給全域技能 `sync-skills` 覆蓋所有安裝副本——副本裝在哪幾個路徑、怎麼驗證，都由那個技能負責，這裡不重複一份
+- 本 skill 的**原始檔**在 `我的雲端硬碟/agents/agent-project-flow/shutdown/`（靠 Google 雲端硬碟跨電腦同步），各家 agent 的安裝副本是它的複本。一律改原始檔，改完說「**同步技能**」交給全域技能 `skill-sync` 覆蓋所有安裝副本——副本裝在哪幾個路徑、怎麼驗證，都由那個技能負責，這裡不重複一份
 

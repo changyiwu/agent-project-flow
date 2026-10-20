@@ -85,7 +85,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
    * text=auto eol=lf
    ```
 
-   Windows 的 git 預設 `core.autocrlf=true`，checkout 時會把 LF 寫成 CRLF。危險的不是轉換本身，而是**它不出現在任何檢查裡**：`git status` 比對索引時會先轉回 LF，所以永遠乾淨。於是「工作區的檔案已經跟 repo 裡的不是同一組位元組」這件事，用 git 完全查不出來——任何拿工作區檔案去複製、比對、hash 的工具（例如 `sync-skills` 同步四家技能副本）都會被這個看不見的差異絆倒，而且症狀是「內容差異」但兩邊讀起來一模一樣。
+   Windows 的 git 預設 `core.autocrlf=true`，checkout 時會把 LF 寫成 CRLF。危險的不是轉換本身，而是**它不出現在任何檢查裡**：`git status` 比對索引時會先轉回 LF，所以永遠乾淨。於是「工作區的檔案已經跟 repo 裡的不是同一組位元組」這件事，用 git 完全查不出來——任何拿工作區檔案去複製、比對、hash 的工具（例如 `skill-sync` 同步四家技能副本）都會被這個看不見的差異絆倒，而且症狀是「內容差異」但兩邊讀起來一模一樣。
 
    跟 `windows.appendAtomically false` 同一類：**建 repo 那一刻就該定好的環境約定**，事後補要一個一個掃。
 
@@ -138,6 +138,6 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 ## 注意事項
 
 - 所有訊息與檔案內容使用**繁體中文**
-- 本 skill 的**原始檔**在 `我的雲端硬碟/agents/cross-device-agent-skills/project-init/`（靠 Google 雲端硬碟跨電腦同步），各家 agent 的安裝副本是它的複本。一律改原始檔，改完說「**同步技能**」交給全域技能 `sync-skills` 覆蓋所有安裝副本——副本裝在哪幾個路徑、怎麼驗證，都由那個技能負責，這裡不重複一份
-- 之後的日常循環交給搭檔技能：開工（startup）讀、收工（shutdown）寫
+- 本 skill 的**原始檔**在 `我的雲端硬碟/agents/agent-project-flow/project-init/`（靠 Google 雲端硬碟跨電腦同步），各家 agent 的安裝副本是它的複本。一律改原始檔，改完說「**同步技能**」交給全域技能 `skill-sync` 覆蓋所有安裝副本——副本裝在哪幾個路徑、怎麼驗證，都由那個技能負責，這裡不重複一份
+- 之後的日常循環交給搭檔技能：開工（project-startup）讀、收工（project-shutdown）寫
 

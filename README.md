@@ -1,4 +1,4 @@
-# 跨電腦專案管理三技能（cross-device-agent-skills）
+# 跨電腦專案管理三技能（agent-project-flow）
 
 > 讓你的專案在**任何電腦、任何 Agent** 之間無縫接續。
 > 三個口令搞定一切：「**初始化專案**」「**開工**」「**收工**」。
@@ -8,8 +8,8 @@
 | 技能 | 口令 | 做什麼 |
 |------|------|--------|
 | `project-init` | 「初始化專案」 | 為專案建立藍圖（AGENTS.md）＋交接檔（handoff.md）＋Claude Code 橋接檔（CLAUDE.md），有 GitHub 就順便建 repo（會問你要公開還是私有），有 Obsidian 就建詳細筆記 |
-| `startup` | 「開工」 | 讀藍圖＋交接檔，回報上次做到哪（含「上次在哪台電腦收工」）、git 狀態、建議下一步 |
-| `shutdown` | 「收工」 | 更新藍圖進度、改寫交接檔、git commit + push、詳細紀錄寫進 Obsidian |
+| `project-startup` | 「開工」 | 讀藍圖＋交接檔，回報上次做到哪（含「上次在哪台電腦收工」）、git 狀態、建議下一步 |
+| `project-shutdown` | 「收工」 | 更新藍圖進度、改寫交接檔、git commit + push、詳細紀錄寫進 Obsidian |
 
 ## 三個層級：工具裝到哪，技能就做到哪
 
@@ -38,15 +38,15 @@
 兩個實務後果：
 
 1. **`AGENTS.md` 不放「最近進度」這種逐次流水帳**，也不放決策理由。它每個 session 都要被重讀，放進去就是無限膨脹。歷史有 Obsidian 就寫 Obsidian，沒有就靠 `git log`（所以 commit 訊息要寫「做什麼**＋為什麼**」）。
-2. **`handoff.md` 該蒸發，不該結晶**。驗收標準：整份刪掉不該損失任何長期資訊。收工時 `shutdown` 會逐條檢視上一版的「⚠️ 注意事項」，會反覆遇到的坑收斂成一句規則升級進 `AGENTS.md`、並從交接檔刪掉。
+2. **`handoff.md` 該蒸發，不該結晶**。驗收標準：整份刪掉不該損失任何長期資訊。收工時 `project-shutdown` 會逐條檢視上一版的「⚠️ 注意事項」，會反覆遇到的坑收斂成一句規則升級進 `AGENTS.md`、並從交接檔刪掉。
 
 ## 安裝
 
 ```bash
-git clone https://github.com/changyiwu/cross-device-agent-skills.git
+git clone https://github.com/changyiwu/agent-project-flow.git
 ```
 
-把 `project-init/`、`startup/`、`shutdown/` 三個資料夾複製到你的全域技能目錄：
+把 `project-init/`、`startup/`、`shutdown/` 三個資料夾複製到你的全域技能目錄，其中 `startup/`、`shutdown/` 要分別命名為 `project-startup`、`project-shutdown`（安裝後的資料夾名要等於 `SKILL.md` 的 `name`）：
 
 - Claude Code：`~/.claude/skills/`
 
@@ -58,7 +58,7 @@ git clone https://github.com/changyiwu/cross-device-agent-skills.git
 
 ### 改了技能之後
 
-改動一律動這個 repo 的原始檔，改完說一句「**同步技能**」，交給全域技能 [`sync-skills`](https://github.com/changyiwu/skill-sync) 覆蓋各家的安裝副本。同步的做法、驗證方式與注意事項都寫在那邊，本 repo 不重複一份。
+改動一律動這個 repo 的原始檔，改完說一句「**同步技能**」，交給全域技能 [`skill-sync`](https://github.com/changyiwu/agent-skill-sync) 覆蓋各家的安裝副本。同步的做法、驗證方式與注意事項都寫在那邊，本 repo 不重複一份。
 
 > ⚠️ 編輯 SKILL.md 時**不要存成含 BOM 的 UTF-8**。開頭的 `EF BB BF` 會讓 frontmatter 解析失敗，技能雖然載入得了但描述變成 `---`、觸發不了。
 

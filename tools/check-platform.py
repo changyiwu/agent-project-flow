@@ -5,7 +5,7 @@
     python tools/check-platform.py                # 掃本 repo 的所有同層專案
     python tools/check-platform.py <路徑> [路徑…]  # 只掃指定的專案
 
-跟 yaml-infographic/tools/validate_repo.py 的差別：**這支不會遇到第一個命中就停**。
+跟 media-yaml-infographic/tools/validate_repo.py 的差別：**這支不會遇到第一個命中就停**。
 它要產出的是完整工作清單，不是守門。第一次跑出來的東西就是待辦清單。
 
 規則的寫法必須讓「這個檔案自己」不會命中——例如環境變數那條用 [E] 把字面拆開，
@@ -28,7 +28,7 @@ LINE_RULES = [
     (re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+\S"), "寫死本機使用者絕對路徑"),
     (re.compile(r"[A-Za-z]:[\\/]+我的雲端硬碟"), "寫死雲端硬碟絕對路徑"),
     (re.compile(r"\.venv[\\/]+(Scripts|bin)[\\/]+"), "寫死 venv 路徑（Scripts / bin 兩平台不同）"),
-    # 上一條只抓得到「.venv 緊接其下一層」的字面。實測 voxcpm2 與 file-toolkit 都是把
+    # 上一條只抓得到「.venv 緊接其下一層」的字面。實測 media-voice-clone 與 teach-file-toolkit 都是把
     # venv 根目錄放進變數、再接下一層的直譯器路徑，整個逃過檢查——所以要獨立抓後半段。
     (re.compile(r"[\\/'\"]+(Scripts)[\\/]+(python|pip)"), "寫死直譯器子目錄（mac 是 bin/python）"),
     (re.compile(r"\$env:COMPUTERNAM[E]"), "用了 COMPUTERNAME（macOS 是空字串且不報錯）"),
@@ -70,7 +70,7 @@ PS_LANGS = {"powershell", "pwsh", "ps1", "ps"}
 #
 # 上面那條 LINE_RULES 的路徑規則都要求開頭有磁碟機代號或 `$變數`，所以
 # 'skills\clasp-setup' 這種「整串都是字面、前面沒有變數」的寫法完全不在視野內。
-# 2026-09-20 補這條時一次掃出 12 個 repo；在那之前它讓 youtube-publish-kit 的
+# 2026-09-20 補這條時一次掃出 12 個 repo；在那之前它讓 media-youtube-publish 的
 # SKILL.md 在只修好一半的狀態下顯示 0 命中。
 PS_LINE_RULES = [
     (re.compile(r"\\[\w.][\w.-]"),
@@ -81,7 +81,7 @@ PS_REGEX_OPS = re.compile(
     r"-(?:c|i)?(?:not)?(?:match|replace|split)\b|\[regex\]|Select-String|"
     r"RegularExpressions", re.I)
 # 補上一條：正則被存進變數或陣列時，運算子不在同一行。字元類別與量詞是它的指紋。
-# 實測只濾掉 2 行（rdq-skill 的 'references/[A-Za-z0-9._/-]+\.md' 與 sync-skills
+# 實測只濾掉 2 行（agent-rdq 的 'references/[A-Za-z0-9._/-]+\.md' 與 skill-sync
 # 的 $skip），沒有誤殺任何真命中。
 PS_REGEX_SHAPE = re.compile(r"\[[^\]\n]{3,}\]|\{\d+(?:,\d*)?\}")
 
@@ -223,7 +223,7 @@ def tracked_files(root: Path):
     """回傳 git 追蹤中的檔案集合；不是 repo 或 git 不可用時回傳 None（＝全掃）。
 
     依專案通則「GDrive 上的 repo 一律以 git 為準」：git 不追蹤的檔案不屬於這個 repo，
-    自然也不會是這個 repo 的跨平台缺陷。實測擋掉的正是 file-toolkit/_work 的拋棄式
+    自然也不會是這個 repo 的跨平台缺陷。實測擋掉的正是 teach-file-toolkit/_work 的拋棄式
     檢查腳本，以及 .mcp.json／settings.local.json 這類本機專屬設定。
 
     代價要講明白：**還沒 commit 的新檔案也會一起被跳過**，所以跳過幾個檔案要印在總結裡。

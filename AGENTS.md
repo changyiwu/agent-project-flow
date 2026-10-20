@@ -1,11 +1,11 @@
-# 跨電腦專案管理三技能（cross-device-agent-skills）（專案藍圖）
+# 跨電腦專案管理三技能（agent-project-flow）（專案藍圖）
 
 > 本檔為跨 Agent 通用的專案藍圖（AGENTS.md 開放標準）。任何 Agent 的每個 session 都應先讀本檔＋`handoff.md`。
 > Claude Code 自 v2.1.277 起可原生讀 `AGENTS.md`，但**有 `CLAUDE.md` 時就只讀 `CLAUDE.md`**（預設 `claude-md-or-agents-md`），所以本專案一律保留 `CLAUDE.md` 的 `@AGENTS.md` import（`CLAUDE.md` 只有這一行）；Claude 專屬規範寫在本檔〈Claude Code 專屬〉一節。
 
 ## 專案簡介
 
-維護並改進 `project-init`／`startup`／`shutdown` 三個 Agent 技能，讓專案能在**任何電腦、任何 Agent** 之間無縫接續。三個口令搞定一切：「初始化專案」「開工」「收工」。技能會自動偵測工具鏈，做到本機能達成的最高層級（L1 本地／L2 GitHub／L3 Obsidian）。
+維護並改進 `project-init`／`project-startup`／`project-shutdown` 三個 Agent 技能，讓專案能在**任何電腦、任何 Agent** 之間無縫接續。三個口令搞定一切：「初始化專案」「開工」「收工」。技能會自動偵測工具鏈，做到本機能達成的最高層級（L1 本地／L2 GitHub／L3 Obsidian）。
 
 ## 關鍵時程
 
@@ -18,16 +18,16 @@
 - [ ] 階段三：跨電腦實測（在另一台電腦「開工／收工」驗證流程；**現在也包含 macOS 與 Windows on ARM（RTX Spark 筆電）實測**——ARM 的修正 2026-10-11 已依套件解析結果先做，規則見 `platform.md`〈Windows on ARM〉）
 - [ ] 階段四：依實測回饋調整技能內容——**已有第一批（2026-09-20，Windows 端就測得出來的部分）**：`startup` 加藍圖檔前置檢查、`shutdown` 加刪除閘門，兩者都來自雲端硬碟同步殘留事件；其餘仍待階段三的 macOS 回饋
 - [x] 階段五：既有 30 個專案依「時效性」規則整理完畢（`AGENTS.md` 移除 17 個 `## 最近進度`、30 個補上職責護欄；`handoff.md` 的 ⚠️ 從約 180 條分流到 33 條；缺漏的歷史先回填 Obsidian 才刪）
-- [x] 階段七：全 `agents/` 移除原作者頻道品牌署名（8 個 repo 已改）——`LICENSE`／`LICENSE-ASSETS.md` 與各 repo 一句原作者歸屬保留，`sensebar-agent-knowledge-vault-builder` 整個 repo 例外不動
-- [x] 階段六：跨平台改造（Windows ↔ macOS）——`platform.md` 定案（pwsh 7 唯一、路徑原則、能力分級）、`sync-skills` 與三技能改雙平台、`tools/check-platform.py` 建立可執行檢查、`file-toolkit`／`voxcpm2`／`agent-speak`／`share-report`／`clasp-gas-skill` 完成移植。**未在 macOS 實測過，那是階段三**
+- [x] 階段七：全 `agents/` 移除原作者頻道品牌署名（8 個 repo 已改）——`LICENSE`／`LICENSE-ASSETS.md` 與各 repo 一句原作者歸屬保留，`agent-sensebar-vault` 整個 repo 例外不動
+- [x] 階段六：跨平台改造（Windows ↔ macOS）——`platform.md` 定案（pwsh 7 唯一、路徑原則、能力分級）、`skill-sync` 與三技能改雙平台、`tools/check-platform.py` 建立可執行檢查、`teach-file-toolkit`／`media-voice-clone`／`agent-speak`／`slides-staff-share`／`agent-clasp-gas` 完成移植。**未在 macOS 實測過，那是階段三**
 - [x] 階段八：藍圖檔名統一為大寫 `AGENTS.md`（36 個 repo 改名、384 處引用更新，3 個原本就是大寫）——Claude Code v2.1.277 起原生支援 `AGENTS.md`，但經評估**保留 `CLAUDE.md` 橋接檔**，理由見〈工作約定〉
 - [x] 階段九：全 `agents/` 的 `CLAUDE.md` 精簡為一行 `@AGENTS.md`（2026-10-04）——9 個 repo 的 Claude 專屬規範搬進各自 `AGENTS.md`〈Claude Code 專屬〉，`project-init` 範本同步改
 
 ## 資料夾結構
 
 ```
-cross-device-agent-skills/
-├─ README.md                 # 技能包說明、安裝方式（同步改指向 sync-skills 技能）
+agent-project-flow/
+├─ README.md                 # 技能包說明、安裝方式（同步改指向 skill-sync 技能）
 ├─ AGENTS.md                 # 本檔：專案藍圖
 ├─ CLAUDE.md                 # 橋接檔（@AGENTS.md，讓 Claude Code 也載得到藍圖）
 ├─ platform.md               # 跨平台約定（Windows ↔ macOS）：路徑原則＋四個不報錯的坑
@@ -38,8 +38,8 @@ cross-device-agent-skills/
 │     ├─ agents.template.md  # 專案藍圖範本
 │     ├─ claude.template.md  # CLAUDE.md 橋接檔範本
 │     └─ handoff.template.md # 交接檔範本
-├─ startup/SKILL.md          # 「開工」技能
-├─ shutdown/SKILL.md         # 「收工」技能
+├─ startup/SKILL.md          # 「開工」技能（name: project-startup）
+├─ shutdown/SKILL.md         # 「收工」技能（name: project-shutdown）
 ├─ tools/
 │  └─ check-platform.py      # 跨平台檢查器（把 platform.md 的規則變成可執行檢查，跨 repo 掃）
 └─ .claude/settings.local.json
@@ -50,8 +50,8 @@ cross-device-agent-skills/
 | 層級 | 平台 | 位置 | 讀取時機 |
 |------|------|------|---------|
 | L1 | 本地（GDrive） | `AGENTS.md`＋`handoff.md`（不進 git，只走雲端硬碟）＋`CLAUDE.md`（橋接） | 每個 session |
-| L2 | GitHub | https://github.com/changyiwu/cross-device-agent-skills （公開） | 指定時 |
-| L3 | Obsidian | `cross-device-agent-skills/專案工作流程.md` | 有需要時 |
+| L2 | GitHub | https://github.com/changyiwu/agent-project-flow （公開） | 指定時 |
+| L3 | Obsidian | `agent-project-flow/專案工作流程.md` | 有需要時 |
 
 ## 三個檔案的職責（依「時效性」分家，不是依「詳細程度」）
 
@@ -72,8 +72,8 @@ cross-device-agent-skills/
 - 修改共用檔案前先讀最新內容，避免覆蓋其他 Agent 的變更
 - 所有回應與文件使用繁體中文
 - 修改前先確認計畫，優先保留原有資料結構
-- **本資料夾是技能原始檔**。改動一律改這裡，改完說「同步技能」，委派全域技能 `sync-skills`（`skill-sync` 專案）覆蓋安裝副本。**同步的做法、驗證方式、注意事項都不要抄一份到本 repo**——只該有一份，在那個技能裡
-- **這台電腦的技能安裝來源永遠是本機這個資料夾，不是任何遠端 repo**。README 的〈安裝〉`git clone` 是寫給外部使用者的步驟，**不要**拿來當我方的安裝／更新途徑；要更新安裝副本就從本資料夾走 `sync-skills`
+- **本資料夾是技能原始檔**。改動一律改這裡，改完說「同步技能」，委派全域技能 `skill-sync`（`agent-skill-sync` 專案）覆蓋安裝副本。**同步的做法、驗證方式、注意事項都不要抄一份到本 repo**——只該有一份，在那個技能裡
+- **這台電腦的技能安裝來源永遠是本機這個資料夾，不是任何遠端 repo**。README 的〈安裝〉`git clone` 是寫給外部使用者的步驟，**不要**拿來當我方的安裝／更新途徑；要更新安裝副本就從本資料夾走 `skill-sync`
 - **`.mcp.json` 是本機專屬、已 gitignore，不要加回版控**。換到別台電腦（含 mac）要自己寫一份，不可直接沿用 Windows 這份
 - **不要把三技能的「步驟 0」加回來**（已決定不裝 chezmoi，dotfile 漂移檢查整個不做）
 - 寫任何要跨 Windows／macOS 的路徑或 PowerShell 前，先讀 `platform.md`。核心一條：**路徑一律相對 cwd 或往上找，不要解析「雲端硬碟根」**（例外只有全域技能，它沒有 cwd 可當錨點）；電腦名一律 `[Environment]::MachineName`，不可用 `$env:COMPUTERNAME`（macOS 是空字串且不報錯）
@@ -86,15 +86,15 @@ cross-device-agent-skills/
 - **`~/.claude/CLAUDE.md` 這類全域設定不在雲端硬碟裡，不會自動跟著到新電腦**。每台新機器都要手動補（vault 路徑解析那段是必補項）。雲端硬碟同步的只有 `agents/` 底下的專案，家目錄的 dotfile 不在其中
 - PowerShell 一律 **pwsh 7**，不支援 Windows PowerShell 5.1；跨平台能力不強求對等，mac 上沒有的能力要明說、不靜默降級（見 `platform.md`）
 - **GDrive 上的 repo 一律以 git 為準，不以檔案內容或時間戳為準**。`git status` 出現 `MM` 但 `git diff HEAD` 為空時只是 LF/CRLF 差異，`git add --renormalize .` 可消除
-- **原作者的頻道品牌不要加回來**。2026-08-22 依使用者決定，全 `agents/` 移除「三師爸 Sense Bar」「@sensebar」等頻道推廣署名、YouTube 連結與影片集數綁定（本 repo 的 README 也不再自稱「EP06 懶人包」）。保留的只有兩種：各 repo `LICENSE`／`LICENSE-ASSETS.md` 的原始著作權行（MIT 保留義務，**永遠不可刪**），以及出處說明裡「原作者三師爸（`mathruffian-dot`）、本專案為改作版本」一句。`mathruffian-dot` 的上游 URL 一律保留——那是安裝指令與出處追溯要用的。例外：`sensebar-agent-knowledge-vault-builder` 整個 repo 不動，它的存在目的就是抓該頻道字幕。
+- **原作者的頻道品牌不要加回來**。2026-08-22 依使用者決定，全 `agents/` 移除「三師爸 Sense Bar」「@sensebar」等頻道推廣署名、YouTube 連結與影片集數綁定（本 repo 的 README 也不再自稱「EP06 懶人包」）。保留的只有兩種：各 repo `LICENSE`／`LICENSE-ASSETS.md` 的原始著作權行（MIT 保留義務，**永遠不可刪**），以及出處說明裡「原作者三師爸（`mathruffian-dot`）、本專案為改作版本」一句。`mathruffian-dot` 的上游 URL 一律保留——那是安裝指令與出處追溯要用的。例外：`agent-sensebar-vault` 整個 repo 不動，它的存在目的就是抓該頻道字幕。
 - PowerShell 裡 `'@{u}'` **一定要用單引號包起來**，裸的 `@{` 會被當成 hashtable 語法、直接噴解析錯誤
 - **跨 Agent 藍圖的檔名一律是大寫 `AGENTS.md`**（開放標準的正式拼法，也是 Claude Code 原生辨識的拼法）。2026-09-20 全 `agents/` 36 個 repo 由舊的小寫 `agents.md` 統一改名。Windows 與 macOS 的檔案系統大小寫不敏感，**在這兩台永遠測不出檔名拼錯**，所以命名靠約定顧、不要靠實測；改名一律 `git mv -f`（`core.ignorecase=true` 時不加 `-f` git 看不到改名）
 - **雲端硬碟同步的 repo 禁止純大小寫改名**。Google 雲端硬碟套用不了這種改名（兩端檔案系統都大小寫不敏感），另一台收到的會是「舊檔被刪＋新檔落成 `AGENTS (1).md`」——藍圖在磁碟上消失，而 `CLAUDE.md` 的 `@AGENTS.md` import **靜默失敗**（不報錯，只是整份藍圖沒載到）。2026-09-20 階段八改名後，36 個 repo 在第二台全中，沒中的 3 個正是原本就大寫、沒改名的。必須改大小寫時走**兩段式**：`X.md → X-tmp.md`，等雲端同步完成再 `X-tmp.md → NEWNAME.md`。已中招的修法是 `git checkout -- AGENTS.md` 還原後刪掉 `(1)` 副本，**刪前一定先 `cmp` 確認副本與 `git show HEAD:AGENTS.md` 逐位元組相同**；不同就停下來問，不要自己選一份
-- 掃雲端硬碟同步殘留時，**`share-report/ep01/DEMO/` 底下的 `(1)`／`(2)`／`(3)` 檔是示範素材、不是殘留**——已被 `.gitignore` 排除、含真實學籍資料，不要順手清
+- 掃雲端硬碟同步殘留時，**`slides-staff-share/ep01/DEMO/` 底下的 `(1)`／`(2)`／`(3)` 檔是示範素材、不是殘留**——已被 `.gitignore` 排除、含真實學籍資料，不要順手清
 - **`CLAUDE.md` 橋接檔不要刪**。Claude Code 已能原生讀 `AGENTS.md`，但那是**二選一**不是兩份都讀：有 `CLAUDE.md` 就完全不碰 `AGENTS.md`。留著 import 不會讀兩次，且有四種場合原生讀不到（Amazon Bedrock、telemetry 停用、`disableAllHooks`／`allowManagedHooksOnly`、安裝或升級後的第一個 session）——跨電腦跨 Agent 正是本專案的承諾，不能賭
 - **`CLAUDE.md` 只放一行 `@AGENTS.md`，不要再往裡面加內容**。Claude 專屬規範一律寫在 `AGENTS.md` 末尾的〈Claude Code 專屬〉一節（沒有就不設這節）——規範只有一處，那四種場合也靠 import 照樣載到。2026-10-04 全 `agents/` 已改成這個形式。專案若有「四家對等」之類的規則，要寫明〈Claude Code 專屬〉一節是例外
 - 驗證橋接生效的方式**依載入途徑而不同**：走 `@AGENTS.md` import 就看 `/context` 的 **Memory files** 有沒有列到 `CLAUDE.md`；若哪天改走原生讀取，`AGENTS.md` **不會**出現在 `/memory` 與 `/context` 的清單裡，要改看 session 開頭的 `AGENTS.md loaded:` 那行——用錯方式會得到假陰性
 
 ## Claude Code 專屬
 
-- 改技能一律改本資料夾的原始檔，改完說「同步技能」交給 `sync-skills` 技能覆蓋各家安裝副本；**絕不可用 Write/Edit 重建 `~/.claude/skills/` 的安裝副本**
+- 改技能一律改本資料夾的原始檔，改完說「同步技能」交給 `skill-sync` 技能覆蓋各家安裝副本；**絕不可用 Write/Edit 重建 `~/.claude/skills/` 的安裝副本**

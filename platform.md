@@ -15,7 +15,7 @@
 實際會用到的存取模式只有這兩種，而兩種都天生跨平台：
 
 - 技能操作的是**當前專案目錄**，agent 啟動時 cwd 就是它
-- 要找上層共用資料夾（例如 `.skill-install/`）就**從 cwd 往上走**（見 `sync-skills` 步驟 4）
+- 要找上層共用資料夾（例如 `.skill-install/`）就**從 cwd 往上走**（見 `skill-sync` 步驟 4）
 
 跨專案互相引用時**不要寫絕對路徑**，改成相對路徑或往上找——這樣就永遠不需要知道雲端硬碟掛在哪。
 
@@ -26,7 +26,7 @@
 1. **候選清單 ＋ 錨點驗證**，不可寫死。Windows 試 `$HOME` 與各磁碟機根下的雲端硬碟資料夾，macOS 掃 `~/Library/CloudStorage/GoogleDrive-*`（帳號名不定，一定要用萬用字元）。
 2. **用專案裡的某個檔案認人**（例如 `clone.py`），不能只 `Test-Path` 資料夾——mac 掛兩個 Google 帳號時會挑到錯的那顆而且毫無徵兆。
 
-實例見 `voxcpm2-voice-cloner/skills/voice-cloner/SKILL.md` 的步驟 1。
+實例見 `media-voice-clone/skills/voice-cloner/SKILL.md` 的步驟 1。
 
 寫程式碼時的三條配套規則：
 
@@ -51,7 +51,7 @@ if ($null -eq $IsWindows) { throw '需要 PowerShell 7；5.1 沒有 $IsWindows�
 一律用 `[Environment]::MachineName`。用錯的兩個後果都不報錯：
 
 - `handoff.md` 的「最後更新者 @ 電腦名」寫出空白，跨機接手時看不出上次是哪台
-- `sync-skills` 步驟 7 的 `"$me.json"` 會生出一個**檔名就叫 `.json`** 的隱藏檔，別台永遠讀不到那台裝了什麼，於是那台的技能全被歸進「都沒裝（八成是刻意的）」
+- `skill-sync` 步驟 7 的 `"$me.json"` 會生出一個**檔名就叫 `.json`** 的隱藏檔，別台永遠讀不到那台裝了什麼，於是那台的技能全被歸進「都沒裝（八成是刻意的）」
 
 ### 3. 中文檔名的 NFD／NFC 差異
 
@@ -137,7 +137,7 @@ $skills = Join-Path $HOME '.claude/skills'      # 正斜線兩平台都吃
 
 1. **技能的〈環境需求〉要寫明平台支援**，不支援時的行為是「講清楚 ＋ 建議替代做法」，**不是靜默降級**——靜默降級會產出看起來正常、其實是次級品的結果，比直接失敗更難發現。
 2. **偵測工具用 `Get-Command`，不要寫死安裝路徑。** 兩個平台的安裝位置本來就不同，寫死等於保證有一邊會壞。
-3. ⚠️ **不要為了跨平台把 Office COM 換成 LibreOffice。** `share-report/AGENTS.md` 已經驗證過：`soffice` 在 Windows 會因 `socket.AF_UNIX` 直接 `AttributeError`，而且它替換字型導致字寬不同，「文字有沒有溢出」會**判斷錯誤**——那是比不支援更糟的失敗方式。**這個理由在 mac 上一樣成立**，所以 mac 的正解是 AppleScript 驅動 Office，不是改用 LibreOffice。
+3. ⚠️ **不要為了跨平台把 Office COM 換成 LibreOffice。** `slides-staff-share/AGENTS.md` 已經驗證過：`soffice` 在 Windows 會因 `socket.AF_UNIX` 直接 `AttributeError`，而且它替換字型導致字寬不同，「文字有沒有溢出」會**判斷錯誤**——那是比不支援更糟的失敗方式。**這個理由在 mac 上一樣成立**，所以 mac 的正解是 AppleScript 驅動 Office，不是改用 LibreOffice。
 
 4. **「沒有 mac 對應」要分清楚是「介面」還是「能力」。** COM 確實只有 Windows 有，但 Office for Mac 是 AppleScript 可驅動的——把「要另外寫一條路」講成「做不到」，會讓本來能做的事被永久劃掉。判斷方式：那個功能靠的是**應用程式**（Word／PowerPoint／Excel，mac 有）還是**Windows 專屬子系統**（WMI、登錄檔、Smart App Control，mac 沒有）。
 
