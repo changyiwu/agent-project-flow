@@ -22,6 +22,7 @@
 - [x] 階段六：跨平台改造（Windows ↔ macOS）——`platform.md` 定案（pwsh 7 唯一、路徑原則、能力分級）、`skill-sync` 與三技能改雙平台、`tools/check-platform.py` 建立可執行檢查、`teach-file-toolkit`／`media-voice-clone`／`agent-speak`／`slides-staff-share`／`agent-clasp-gas` 完成移植。**未在 macOS 實測過，那是階段三**
 - [x] 階段八：藍圖檔名統一為大寫 `AGENTS.md`（36 個 repo 改名、384 處引用更新，3 個原本就是大寫）——Claude Code v2.1.277 起原生支援 `AGENTS.md`，但經評估**保留 `CLAUDE.md` 橋接檔**，理由見〈工作約定〉
 - [x] 階段九：全 `agents/` 的 `CLAUDE.md` 精簡為一行 `@AGENTS.md`（2026-10-04）——9 個 repo 的 Claude 專屬規範搬進各自 `AGENTS.md`〈Claude Code 專屬〉，`project-init` 範本同步改
+- [x] 階段十：全 `agents/` 產出統一放 `output/`（2026-10-21）——37 個 `AGENTS.md` 加規則、`project-init` 範本與 `.gitignore` 內建；`media-short-film`（`out/`）、`media-3d-studio`（`renders/`、`exports/`）、`draw` 技能（`slides/generated/`）等既有路徑全數搬遷。**實際重跑短片管線與 3D 渲染尚未驗證**
 
 ## 資料夾結構
 
