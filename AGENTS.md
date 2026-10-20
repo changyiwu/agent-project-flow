@@ -94,6 +94,7 @@ agent-project-flow/
 - **`CLAUDE.md` 橋接檔不要刪**。Claude Code 已能原生讀 `AGENTS.md`，但那是**二選一**不是兩份都讀：有 `CLAUDE.md` 就完全不碰 `AGENTS.md`。留著 import 不會讀兩次，且有四種場合原生讀不到（Amazon Bedrock、telemetry 停用、`disableAllHooks`／`allowManagedHooksOnly`、安裝或升級後的第一個 session）——跨電腦跨 Agent 正是本專案的承諾，不能賭
 - **`CLAUDE.md` 只放一行 `@AGENTS.md`，不要再往裡面加內容**。Claude 專屬規範一律寫在 `AGENTS.md` 末尾的〈Claude Code 專屬〉一節（沒有就不設這節）——規範只有一處，那四種場合也靠 import 照樣載到。2026-10-04 全 `agents/` 已改成這個形式。專案若有「四家對等」之類的規則，要寫明〈Claude Code 專屬〉一節是例外
 - 驗證橋接生效的方式**依載入途徑而不同**：走 `@AGENTS.md` import 就看 `/context` 的 **Memory files** 有沒有列到 `CLAUDE.md`；若哪天改走原生讀取，`AGENTS.md` **不會**出現在 `/memory` 與 `/context` 的清單裡，要改看 session 開頭的 `AGENTS.md loaded:` 那行——用錯方式會得到假陰性
+- **產出一律放 `output/`**：本專案產生的檔案或資料夾（成品、匯出、報表、生成圖、渲染等）預設放專案根目錄的 `output/`，不另開 `outputs/`、`exports/`、`generated/`、`out/` 之類的資料夾，方便找；`output/` 不進 git。部署工具指定的建置目錄（`dist/`、`build/`）不在此限
 
 ## Claude Code 專屬
 
