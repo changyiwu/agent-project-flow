@@ -106,6 +106,6 @@ description: 開工接續助手（三層級自動偵測）。當使用者說「�
 ## 注意事項
 
 - 所有訊息使用**繁體中文**
-- 本 skill 的**原始檔**在 `我的雲端硬碟/agents/agent-project-flow/startup/`（靠 Google 雲端硬碟跨電腦同步），各家 agent 的安裝副本是它的複本。一律改原始檔，改完說「**同步技能**」交給全域技能 `skill-sync` 覆蓋所有安裝副本——副本裝在哪幾個路徑、怎麼驗證，都由那個技能負責，這裡不重複一份
+- 本 skill 的**原始檔**在 `我的雲端硬碟/agents/agent-project-flow/project-startup/`（靠 Google 雲端硬碟跨電腦同步），各家 agent 的安裝副本是它的複本。一律改原始檔，改完說「**同步技能**」交給全域技能 `skill-sync` 覆蓋所有安裝副本——副本裝在哪幾個路徑、怎麼驗證，都由那個技能負責，這裡不重複一份
 - 若與全域 CLAUDE.md 的文字版 SOP 重疊：**以本 skill 為準**（skill 是顯性觸發、文字 SOP 是 fallback）
 

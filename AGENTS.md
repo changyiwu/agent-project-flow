@@ -39,8 +39,8 @@ agent-project-flow/
 │     ├─ agents.template.md  # 專案藍圖範本
 │     ├─ claude.template.md  # CLAUDE.md 橋接檔範本
 │     └─ handoff.template.md # 交接檔範本
-├─ startup/SKILL.md          # 「開工」技能（name: project-startup）
-├─ shutdown/SKILL.md         # 「收工」技能（name: project-shutdown）
+├─ project-startup/SKILL.md  # 「開工」技能
+├─ project-shutdown/SKILL.md # 「收工」技能
 ├─ tools/
 │  └─ check-platform.py      # 跨平台檢查器（把 platform.md 的規則變成可執行檢查，跨 repo 掃）
 └─ .claude/settings.local.json

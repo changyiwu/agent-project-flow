@@ -26,7 +26,7 @@
 1. **候選清單 ＋ 錨點驗證**，不可寫死。Windows 試 `$HOME` 與各磁碟機根下的雲端硬碟資料夾，macOS 掃 `~/Library/CloudStorage/GoogleDrive-*`（帳號名不定，一定要用萬用字元）。
 2. **用專案裡的某個檔案認人**（例如 `clone.py`），不能只 `Test-Path` 資料夾——mac 掛兩個 Google 帳號時會挑到錯的那顆而且毫無徵兆。
 
-實例見 `media-voice-clone/skills/voice-cloner/SKILL.md` 的步驟 1。
+實例見 `media-voice-clone/skills/voice-clone/SKILL.md` 的步驟 1。
 
 寫程式碼時的三條配套規則：
 
