@@ -49,10 +49,8 @@ description: 開工接續助手（三層級自動偵測）。當使用者說「�
    - clean → 「本地工作區乾淨」
    - 有未 commit 變動 → 列出，提醒「上次有未完成的修改，要繼續還是放棄？」
 6. **遠端狀態**（30 分鐘判斷）：
-   ```bash
-   [ -n "$(find .git/FETCH_HEAD -mmin -30 2>/dev/null)" ] || git fetch origin 2>/dev/null
-   BEHIND=$(git rev-list HEAD..origin/HEAD --count 2>/dev/null || echo 0)
-   ```
+   - 看 `.git/FETCH_HEAD` 的最後修改時間（用手上的檔案工具或該平台的指令，**不要寫死只有某個 shell 才有的語法**）；檔案不存在或超過 30 分鐘 → `git fetch origin`
+   - 再用 `git rev-list HEAD..origin/HEAD --count` 算落後幾個 commit（失敗就當 0），下稱 `BEHIND`
    - `BEHIND` > 0 → 提醒「遠端有 N 個新 commit，要 `git pull` 嗎？」**不主動 pull**
 7. **交叉比對防呆**：若 handoff.md 寫「Git push：✅」但遠端沒有對應的新 commit → 警告「上次收工可能沒推成功，建議先確認再動工」
 8. **近期脈絡**：`git log --oneline -5`
