@@ -1,6 +1,6 @@
 ---
 name: project-init
-description: 專案初始化技能（三層級自動偵測）。當使用者說「初始化專案」、「專案初始化」、「幫這個專案做初始化」、「開新專案」、「建立專案藍圖」、「幫我 init 專案」等要為當前資料夾建立專案基礎建設的請求時，請一定要使用此技能。本技能會依這台電腦的工具鏈自動建到最高可用層級：L1 本地（AGENTS.md + handoff.md + CLAUDE.md 橋接）→ L2 GitHub（git init + repo，建立前詢問公開或私有）→ L3 Obsidian（專案詳細筆記）。
+description: 專案初始化技能（三層級自動偵測）。當使用者說「初始化專案」、「專案初始化」、「幫這個專案做初始化」、「開新專案」、「建立專案藍圖」、「幫我 init 專案」等要為當前資料夾建立專案基礎建設的請求時，請一定要使用此技能。本技能會依這台電腦的工具鏈自動建到最高可用層級：L1 本地（AGENTS.md + handoff.md + CLAUDE.md 橋接 + README.md）→ L2 GitHub（git init + repo，建立前詢問公開或私有）→ L3 Obsidian（專案詳細筆記）。
 ---
 
 # 專案初始化技能（三層級自動偵測）
@@ -13,7 +13,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 
 | 層級 | 平台 | 建立的東西 | 讀取時機 |
 |------|------|-----------|---------|
-| L1 本地 | 專案資料夾（建議放 GDrive） | `AGENTS.md`（專案藍圖）＋`handoff.md`（交接檔）＋`CLAUDE.md`（橋接檔） | **每個 session 都讀** |
+| L1 本地 | 專案資料夾（建議放 GDrive） | `AGENTS.md`（專案藍圖）＋`handoff.md`（交接檔）＋`CLAUDE.md`（橋接檔）＋`README.md`（給人看的說明） | **每個 session 都讀** |
 | L2 GitHub | repo（公開／私有由使用者選） | git 版本控制＋雲端備份 | 指定才讀 |
 | L3 Obsidian | 第二大腦 vault | `專案工作流程.md`（詳細筆記） | 有需要才讀 |
 
@@ -40,7 +40,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 
 ### L1：本地藍圖（永遠執行）
 
-1. **掃描資料夾現況**：列出既有檔案，若已有 `AGENTS.md`、`handoff.md` 或 `CLAUDE.md` → 停下來問使用者是否要覆蓋
+1. **掃描資料夾現況**：列出既有檔案，若已有 `AGENTS.md`、`handoff.md` 或 `CLAUDE.md` → 停下來問使用者是否要覆蓋；`README.md`（不分大小寫，`readme.md` 也算）已存在時見步驟 6
 2. **詢問使用者**：專案名稱、一句話目標、關鍵時程（沒有就留白，不要硬編）
 3. **建立 `AGENTS.md`**：用 `templates/agents.template.md` 為底，填入實際內容；「資料夾結構」區塊由掃描結果自動生成。範本裡的〈三個檔案的職責〉整節**要留著**——它是防止藍圖日後被寫成流水帳的護欄；〈專案專屬規則〉問使用者有沒有常設約束（技術限制、部署方式、安全邊界），沒有就整節刪掉
 4. **建立 `handoff.md`**：用 `templates/handoff.template.md` 為底，「目前做到哪」填「專案初始化完成」，更新者填 Agent 名＋電腦名（PowerShell 用 `[Environment]::MachineName` 取得；⚠️ 不可用 `$env:COMPUTERNAME`，macOS 上是空字串且不報錯）
@@ -51,11 +51,16 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
    ```
 
    已有 `CLAUDE.md` 而使用者不要覆蓋時：只在檔案**最上方補一行 `@AGENTS.md`**，其餘內容不動，並告知使用者：跟 `AGENTS.md` 重複的段落可刪，Claude 專屬的段落建議搬進 `AGENTS.md`〈Claude Code 專屬〉、讓 `CLAUDE.md` 只剩一行。
-6. 若路徑含「雲端硬碟」、「My Drive」或「CloudStorage」（macOS 的掛載點是 `~/Library/CloudStorage/GoogleDrive-<帳號>/`）→ 提醒使用者確認 Google 雲端硬碟桌面版的同步圖示已打勾（檔案要真的躺在雲端，換電腦才拿得到）
+6. **建立 `README.md`**：用 `templates/readme.template.md` 為底，填入專案名稱、一句話目標，以及問得到的功能、環境、使用方式；問不到的節**整節刪掉**，不要留 `<...>` 佔位或空標題。「目錄」區塊沿用步驟 3 掃描出的結構，範本裡的 HTML 註解填完一併刪除
+   - 檔名一律大寫 `README.md`（與全 `agents/` 慣例一致）
+   - **README 給人看、`AGENTS.md` 給 Agent 看**：README 只寫「這是什麼、怎麼用」，規則與工作約定一律留在 `AGENTS.md`、README 用連結指過去，不要抄一份（會分叉）
+   - README 會進 git：**不寫電腦名、本機絕對路徑、帳號、金鑰**，也不寫逐次進度
+   - 已有 README（不分大小寫）→ **不覆蓋、不改名**（雲端硬碟同步的 repo 禁止純大小寫改名），只告知使用者，問要不要補一行「先讀 [AGENTS.md](AGENTS.md)」的指引
+7. 若路徑含「雲端硬碟」、「My Drive」或「CloudStorage」（macOS 的掛載點是 `~/Library/CloudStorage/GoogleDrive-<帳號>/`）→ 提醒使用者確認 Google 雲端硬碟桌面版的同步圖示已打勾（檔案要真的躺在雲端，換電腦才拿得到）
 
 ### L2：GitHub（gh 已登入才做，否則跳過並註明）
 
-7. **git 初始化**：
+8. **git 初始化**：
    ```bash
    git init
    git config user.email "changyiwu@gmail.com"
@@ -64,7 +69,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
    ```
 
    最後一行在 macOS 設了無效也無害，但沒必要——那是 Windows 端的 GDrive 檔案鎖問題。
-8. **建立 `.gitignore`**（GDrive 專用）：
+9. **建立 `.gitignore`**（GDrive 專用）：
    ```
    desktop.ini
    *.tmp
@@ -84,7 +89,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 
    > 對**既有 repo** 補做時（不是初始化）：先 `git rm --cached handoff.md` 停止追蹤再 commit，本機檔案會保留。注意這只讓它從此不再更新，**舊 commit 裡的內容仍留在歷史**——要連歷史一起清得另外重寫並強制推送，那是獨立決定，不要順手做。
 
-9. **建立 `.gitattributes`**（跨平台必備，一行就好）：
+10. **建立 `.gitattributes`**（跨平台必備，一行就好）：
    ```
    * text=auto eol=lf
    ```
@@ -95,10 +100,10 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 
    > 對**既有 repo** 補做時：加完跑 `git status` 確認只多一個未追蹤檔。已經以 CRLF 進庫的檔案 git 不會回頭正規化（`text=auto` 刻意如此，避免整包 modified），所以那些檔案維持 CRLF——這沒關係，重點是它們**每台電腦都一樣**，不會漂移。
 
-10. **初始 commit**：`git add .` → `git commit -m "初始化專案：<專案名稱>"`
+11. **初始 commit**：`git add .` → `git commit -m "初始化專案：<專案名稱>"`
 
    commit 前跑一次 `git status --short` 確認 `handoff.md` **沒有**出現在待提交清單裡。
-11. **建立 repo**：問使用者兩件事——
+12. **建立 repo**：問使用者兩件事——
    - 偏好的英文 repo 名
    - **可見度：公開（public）還是私有（private）？** 一定要問，不要自己決定；使用者沒明確回答就用 **private**
 
@@ -107,15 +112,15 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
    gh repo create changyiwu/<repo-name> <可見度> --source=. --push
    ```
    選公開前先提醒一句：公開 repo 的內容與 commit 歷史所有人都看得到，確認沒有金鑰、個資或未公開素材再建。
-12. **回填 `AGENTS.md`** 同步層級表的 GitHub 欄（repo 網址，並註明公開／私有）
+13. **回填 `AGENTS.md`** 同步層級表的 GitHub 欄（repo 網址，並註明公開／私有）
 
 ### L3：Obsidian（MCP 可用才做，否則跳過並註明）
 
-13. 在 vault 根目錄建立與專案資料夾**同名**的資料夾
-14. 建立 `<資料夾名>/專案工作流程.md`，內容包含：專案背景與詳細脈絡、決策紀錄（為什麼這樣做）、素材與相關筆記連結、🕳️ 踩坑筆記、🗓️ 最近更動紀錄表格（第一行寫今天的初始化）
+14. 在 vault 根目錄建立與專案資料夾**同名**的資料夾
+15. 建立 `<資料夾名>/專案工作流程.md`，內容包含：專案背景與詳細脈絡、決策紀錄（為什麼這樣做）、素材與相關筆記連結、🕳️ 踩坑筆記、🗓️ 最近更動紀錄表格（第一行寫今天的初始化）
 
     這五段是**專案歷史的正本**：`AGENTS.md` 只放長期有效的規則、`handoff.md` 每次收工整份重寫，兩者都不記得發生過什麼。沒建 L3 的專案，歷史只剩 `git log`——那種專案的 commit 訊息要寫得夠完整。
-15. **回填 `AGENTS.md`** 同步層級表的 Obsidian 欄（vault 內路徑）
+16. **回填 `AGENTS.md`** 同步層級表的 Obsidian 欄（vault 內路徑）
 
 ### 回報
 
@@ -123,14 +128,15 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 
 ```
 🏗️ 本專案初始化至第 N 層級
-✅ L1 本地：AGENTS.md ＋ handoff.md ＋ CLAUDE.md（橋接，讓 Claude Code 也讀得到藍圖）
+✅ L1 本地：AGENTS.md ＋ handoff.md ＋ CLAUDE.md（橋接，讓 Claude Code 也讀得到藍圖）＋ README.md
 ✅ L2 GitHub：changyiwu/<repo>（私有／公開，照使用者的選擇寫）
 ⚠️ L3 Obsidian：未建（這台電腦沒有 Obsidian MCP，之後可在有 Obsidian 的電腦說「補建第三層級」）
 ```
 
 ## 不該做的事
 
-- ❌ 未經確認就覆蓋既有的 `AGENTS.md`／`handoff.md`／`CLAUDE.md`
+- ❌ 未經確認就覆蓋既有的 `AGENTS.md`／`handoff.md`／`CLAUDE.md`；既有的 README 一律不覆蓋
+- ❌ 把 `AGENTS.md` 的規則抄進 `README.md`（README 只寫是什麼、怎麼用，規則用連結指過去）
 - ❌ 只建 `AGENTS.md` 就結束（原生讀取有四種場合失效，一定要補 `CLAUDE.md` 橋接）
 - ❌ 把專案內容同時抄進 `AGENTS.md` 和 `CLAUDE.md`（藍圖只留一份，`CLAUDE.md` 只做 import）
 - ❌ 在初始的 `AGENTS.md` 裡放「最近進度」或決策記錄區塊（藍圖只放長期有效的東西；歷史寫 Obsidian 或靠 `git log`）

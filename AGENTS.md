@@ -38,7 +38,8 @@ agent-project-flow/
 │  └─ templates/
 │     ├─ agents.template.md  # 專案藍圖範本
 │     ├─ claude.template.md  # CLAUDE.md 橋接檔範本
-│     └─ handoff.template.md # 交接檔範本
+│     ├─ handoff.template.md # 交接檔範本
+│     └─ readme.template.md  # README.md 範本（給人看的專案說明）
 ├─ project-startup/SKILL.md  # 「開工」技能
 ├─ project-shutdown/SKILL.md # 「收工」技能
 ├─ tools/

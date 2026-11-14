@@ -7,7 +7,7 @@
 
 | 技能 | 口令 | 做什麼 |
 |------|------|--------|
-| `project-init` | 「初始化專案」 | 為專案建立藍圖（AGENTS.md）＋交接檔（handoff.md）＋Claude Code 橋接檔（CLAUDE.md），有 GitHub 就順便建 repo（會問你要公開還是私有），有 Obsidian 就建詳細筆記 |
+| `project-init` | 「初始化專案」 | 為專案建立藍圖（AGENTS.md）＋交接檔（handoff.md）＋Claude Code 橋接檔（CLAUDE.md）＋說明文件（README.md），有 GitHub 就順便建 repo（會問你要公開還是私有），有 Obsidian 就建詳細筆記 |
 | `project-startup` | 「開工」 | 讀藍圖＋交接檔，回報上次做到哪（含「上次在哪台電腦收工」）、git 狀態、建議下一步 |
 | `project-shutdown` | 「收工」 | 更新藍圖進度、改寫交接檔、git commit + push、詳細紀錄寫進 Obsidian |
 
@@ -17,7 +17,7 @@
 
 | 層級 | 需要安裝 | 你會得到 |
 |------|---------|---------|
-| **L1 本地** | 什麼都不用（建議專案放 Google 雲端硬碟資料夾） | `AGENTS.md`＋`handoff.md`＋`CLAUDE.md`（橋接），跨電腦靠雲端硬碟同步 |
+| **L1 本地** | 什麼都不用（建議專案放 Google 雲端硬碟資料夾） | `AGENTS.md`＋`handoff.md`＋`CLAUDE.md`（橋接）＋`README.md`，跨電腦靠雲端硬碟同步 |
 | **L2 +GitHub** | [GitHub CLI](https://cli.github.com/)（`gh auth login` 登入） | 版本控制＋雲端備份，貼網址就能分享專案 |
 | **L3 +Obsidian** | Obsidian＋Obsidian MCP | 專案詳細筆記（第二大腦） |
 
@@ -94,6 +94,8 @@ git clone https://github.com/changyiwu/agent-project-flow.git
 
 > 官方另一個做法是 `ln -s AGENTS.md CLAUDE.md`，但 Windows 建 symlink 要系統管理員或開發者模式，所以一律用 `@` import。
 > 驗證方式：在 Claude Code 裡跑 `/context`，看 **Memory files** 有沒有列到 `CLAUDE.md`。
+
+- **`README.md`**（說明文件）：給**人**看的專案門面（是什麼、功能、環境、怎麼用、部署、授權），格式比照 `agents/` 底下其他專案。規則不抄進來，只用一行連結指向 `AGENTS.md`；已有 README 的專案不會被覆蓋
 
 範本在 `project-init/templates/`，初始化技能會自動套用。
 
