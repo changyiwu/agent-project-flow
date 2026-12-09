@@ -45,7 +45,8 @@ agent-project-flow/
 │  └─ project-shutdown/SKILL.md # 「收工」技能
 ├─ tools/
 │  ├─ check-platform.py      # 跨平台檢查器（把 platform.md 的規則變成可執行檢查，跨 repo 掃）
-│  └─ check-deps.py          # 跨 repo 依賴檢查器（每個 repo 單獨下載也要能用，跨 repo 掃）
+│  ├─ check-deps.py          # 跨 repo 依賴檢查器（每個 repo 單獨下載也要能用，跨 repo 掃）
+│  └─ check-skills.py        # 技能放置檢查器（全域放 skills/、專案級正本＋Claude 入口，跨 repo 掃）
 └─ .claude/settings.local.json
 ```
 
@@ -85,6 +86,7 @@ agent-project-flow/
 - 自動靜音**只認明確標了平台的區塊**。文件裡「Windows 版在上、macOS 版在下但上面那塊沒標題」的寫法仍會命中，該補的是標題（例如 `**Windows（PowerShell）**`），不是去放寬工具。標題要**自成一行**——圍籬前最近的非空行若是說明的續行，就配不到對
 - **每個 repo 都要能單獨下載就用**（`agents/` 底下的 repo 隨時可能公開，使用者不會全部都裝）。依賴分三級：①基本必裝 repo `agent-setup-guide`、`teach-file-toolkit` 可以直接依賴，但 README 要有〈前置安裝〉附安裝網址，找不到時的錯誤訊息也附網址；②其他 repo 的技能只能**選用**，README 要附網址並標「選用」，找不到時跳過並告知，不可讓主流程壞掉；③維護用 repo（`agent-project-flow`、`agent-skill-sync`、`media-toolkit`）只服務維護工作流程，不算功能依賴。❌ 不可用路徑指到別的 repo（`../<repo>/`、`agents/<repo>/`）；❌ 程式碼找全域技能不可只找 `~/.claude/skills/`，四家 Agent 的目錄都要找
 - 改完跨 repo 引用、README 安裝段或技能定位程式碼，跑 `python tools/check-deps.py`（不帶參數＝掃所有同層專案，同樣只掃 git 追蹤中的檔案）。不是真依賴的（歷史紀錄、只有維護者能重生的素材）寫進該 repo 根目錄的 `.deps-ok`（`skill:<技能名>` 或檔案路徑，**每行附理由**），或行內加 `deps-ok` 註解；`media-toolkit` 同步的副本自動略過，要改就改正本。豁免數量印在總結裡。基本必裝 repo 名單寫在工具的 `BASE_REPOS`，改名單兩邊一起改
+- **技能放哪裡依「裝不裝全域」決定**：①會裝到全域的技能，正本放 repo 根目錄的 `skills/<資料夾>/`，**不要**另在 `.claude/skills/` 放入口檔（裝到全域後到處都能觸發，入口多餘，還會讓 `skill-sync` 撞名）；②專案級技能的正本放 `.agents/skills/<名>/`，Claude Code 入口放 `.claude/skills/<名>/SKILL.md`——frontmatter 只有與正本相同的 `name`、`description`，內文叫 Claude 去讀 `.agents/skills/<名>/SKILL.md`，資料夾裡不放別的檔案，不複製正本；專案級技能不可裝到全域，也不可與全域技能同名。「全域」以 `.skill-install/` 安裝清單所有電腦的聯集為準。改了技能位置、名稱或描述，跑 `python tools/check-skills.py`；豁免寫進該 repo 根目錄的 `.skills-ok`（一行一個技能名，`#` 後**必附理由**）。`skills/` 底下資料夾名 ≠ `name`、放了沒裝，只印警告
 - **「一律無 BOM」有一個例外：公開懶人包裡給初學者用 `powershell.exe`（5.1）跑的 `.ps1`**。初學者的 Windows 預設沒有 pwsh 7，而 5.1 會把無 BOM 的 UTF-8 當 ANSI 讀、中文全爛。那些檔案的 BOM 是必要的，已列進各自的 `.platform-ok`，不要清
 - **30 個公開 repo 的 git 歷史怎麼處理，尚未決定**：舊 commit 裡仍留著當年的 `handoff.md`。要清得重寫歷史＋強制推送 30 個 repo，屬不可逆操作。**在使用者明確決定之前，不要當成待辦逕行處理**
 - **改完技能要開新對話才生效**——技能**本體**在 session 開始時就被快照，同步後在同一個對話裡呼叫，載到的仍是舊版。2026-09-20 直接觀察：同一對話內同步完再顯式呼叫 `shutdown`，載入內容是舊的，而磁碟上安裝副本的 sha256 已與原始檔相同。**技能「描述」清單會即時刷新、「本體」不會**——描述變新了不代表本體也新了，別被它騙過去。判斷一律用**直接法**：比對載入內容裡的特徵字串與磁碟檔案 hash。❌ **不可**再用「副本 mtime vs `Get-Process claude` 的 `StartTime`」下結論——那是間接推論，只排除得了「程序重開」，證明不了載到的是新內容；同一天稍早正是用它寫出「即時讀磁碟」的錯誤結論（2026-08-03 也錯過一次，這條規則已來回錯兩次）。Codex／OpenCode／Antigravity 三家與隱性觸發同樣未驗證，一律比照保守假設
