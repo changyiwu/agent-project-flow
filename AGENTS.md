@@ -33,15 +33,16 @@ agent-project-flow/
 ├─ CLAUDE.md                 # 橋接檔（@AGENTS.md，讓 Claude Code 也載得到藍圖）
 ├─ platform.md               # 跨平台約定（Windows ↔ macOS）：路徑原則＋四個不報錯的坑
 ├─ handoff.md                # 交接檔（每次收工必更新；已 gitignore，只走雲端硬碟）
-├─ project-init/
-│  ├─ SKILL.md               # 「初始化專案」技能
-│  └─ templates/
-│     ├─ agents.template.md  # 專案藍圖範本
-│     ├─ claude.template.md  # CLAUDE.md 橋接檔範本
-│     ├─ handoff.template.md # 交接檔範本
-│     └─ readme.template.md  # README.md 範本（給人看的專案說明）
-├─ project-startup/SKILL.md  # 「開工」技能
-├─ project-shutdown/SKILL.md # 「收工」技能
+├─ skills/                   # 三技能正本（全域技能正本一律放 skills/，資料夾名 ＝ name）
+│  ├─ project-init/
+│  │  ├─ SKILL.md               # 「初始化專案」技能
+│  │  └─ templates/
+│  │     ├─ agents.template.md  # 專案藍圖範本
+│  │     ├─ claude.template.md  # CLAUDE.md 橋接檔範本
+│  │     ├─ handoff.template.md # 交接檔範本
+│  │     └─ readme.template.md  # README.md 範本（給人看的專案說明）
+│  ├─ project-startup/SKILL.md  # 「開工」技能
+│  └─ project-shutdown/SKILL.md # 「收工」技能
 ├─ tools/
 │  └─ check-platform.py      # 跨平台檢查器（把 platform.md 的規則變成可執行檢查，跨 repo 掃）
 └─ .claude/settings.local.json

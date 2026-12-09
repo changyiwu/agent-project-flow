@@ -46,7 +46,7 @@
 git clone https://github.com/changyiwu/agent-project-flow.git
 ```
 
-把 `project-init/`、`startup/`、`shutdown/` 三個資料夾複製到你的全域技能目錄，其中 `startup/`、`shutdown/` 要分別命名為 `project-startup`、`project-shutdown`（安裝後的資料夾名要等於 `SKILL.md` 的 `name`）：
+把 `skills/` 底下的 `project-init/`、`project-startup/`、`project-shutdown/` 三個資料夾原名複製到你的全域技能目錄（資料夾名已等於 `SKILL.md` 的 `name`）：
 
 - Claude Code：`~/.claude/skills/`
 
@@ -97,7 +97,7 @@ git clone https://github.com/changyiwu/agent-project-flow.git
 
 - **`README.md`**（說明文件）：給**人**看的專案門面（是什麼、功能、環境、怎麼用、部署、授權），格式比照 `agents/` 底下其他專案。規則不抄進來，只用一行連結指向 `AGENTS.md`；已有 README 的專案不會被覆蓋
 
-範本在 `project-init/templates/`，初始化技能會自動套用。
+範本在 `skills/project-init/templates/`，初始化技能會自動套用。
 
 ## 常見問題
 
