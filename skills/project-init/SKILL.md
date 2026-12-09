@@ -55,6 +55,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
    - 檔名一律大寫 `README.md`（與全 `agents/` 慣例一致）
    - **README 給人看、`AGENTS.md` 給 Agent 看**：README 只寫「這是什麼、怎麼用」，規則與工作約定一律留在 `AGENTS.md`、README 用連結指過去，不要抄一份（會分叉）
    - README 會進 git：**不寫電腦名、本機絕對路徑、帳號、金鑰**，也不寫逐次進度
+   - 專案會用到別的 repo 的全域技能時才保留〈前置安裝〉：每個技能附 repo 網址；不是基本必裝 repo（`agent-setup-guide`、`teach-file-toolkit`）的標「選用」，技能找不到時要能跳過
    - 已有 README（不分大小寫）→ **不覆蓋、不改名**（雲端硬碟同步的 repo 禁止純大小寫改名），只告知使用者，問要不要補一行「先讀 [AGENTS.md](AGENTS.md)」的指引
 7. 若路徑含「雲端硬碟」、「My Drive」或「CloudStorage」（macOS 的掛載點是 `~/Library/CloudStorage/GoogleDrive-<帳號>/`）→ 提醒使用者確認 Google 雲端硬碟桌面版的同步圖示已打勾（檔案要真的躺在雲端，換電腦才拿得到）
 

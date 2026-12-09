@@ -24,6 +24,14 @@
 <!-- 執行或開發需要裝什麼。純文件專案沒有就整節刪掉 -->
 - <例：Node.js LTS、Python 3.12＋uv>
 
+## 前置安裝
+
+<!-- 用到別的 repo 的全域技能才寫，沒有就整節刪掉。基本必裝 repo 直接寫；其他 repo 一律標「選用」。
+     每個技能都附 repo 網址，例：
+- 基本 repo [agent-setup-guide](https://github.com/changyiwu/agent-setup-guide) 的 `draw` 技能（#05 生圖）：封面用
+- **選用**：[teach-comic](https://github.com/changyiwu/teach-comic) 的 `comic` 技能：暖身漫畫；沒裝時自動略過
+-->
+
 ## 使用方式
 
 <!-- 本機開發、執行、測試、打包的指令；跨平台指令不同時兩邊都寫並各加標題（例：**Windows（PowerShell）**） -->
