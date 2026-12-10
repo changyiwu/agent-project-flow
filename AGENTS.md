@@ -46,7 +46,8 @@ agent-project-flow/
 ├─ tools/
 │  ├─ check-platform.py      # 跨平台檢查器（把 platform.md 的規則變成可執行檢查，跨 repo 掃）
 │  ├─ check-deps.py          # 跨 repo 依賴檢查器（每個 repo 單獨下載也要能用，跨 repo 掃）
-│  └─ check-skills.py        # 技能放置檢查器（全域放 skills/、專案級正本＋Claude 入口，跨 repo 掃）
+│  ├─ check-skills.py        # 技能放置檢查器（全域放 skills/、專案級正本＋Claude 入口，跨 repo 掃）
+│  └─ check-drive-revert.py  # 雲端硬碟回溯檢查器（` (1)` 檔、工作區被倒回舊版、.git 被倒回，跨 repo 掃）
 └─ .claude/settings.local.json
 ```
 
@@ -98,6 +99,7 @@ agent-project-flow/
 - PowerShell 裡 `'@{u}'` **一定要用單引號包起來**，裸的 `@{` 會被當成 hashtable 語法、直接噴解析錯誤
 - **跨 Agent 藍圖的檔名一律是大寫 `AGENTS.md`**（開放標準的正式拼法，也是 Claude Code 原生辨識的拼法）。2026-09-20 全 `agents/` 36 個 repo 由舊的小寫 `agents.md` 統一改名。Windows 與 macOS 的檔案系統大小寫不敏感，**在這兩台永遠測不出檔名拼錯**，所以命名靠約定顧、不要靠實測；改名一律 `git mv -f`（`core.ignorecase=true` 時不加 `-f` git 看不到改名）
 - **雲端硬碟同步的 repo 禁止純大小寫改名**。Google 雲端硬碟套用不了這種改名（兩端檔案系統都大小寫不敏感），另一台收到的會是「舊檔被刪＋新檔落成 `AGENTS (1).md`」——藍圖在磁碟上消失，而 `CLAUDE.md` 的 `@AGENTS.md` import **靜默失敗**（不報錯，只是整份藍圖沒載到）。2026-09-20 階段八改名後，36 個 repo 在第二台全中，沒中的 3 個正是原本就大寫、沒改名的。必須改大小寫時走**兩段式**：`X.md → X-tmp.md`，等雲端同步完成再 `X-tmp.md → NEWNAME.md`。已中招的修法是 `git checkout -- AGENTS.md` 還原後刪掉 `(1)` 副本，**刪前一定先 `cmp` 確認副本與 `git show HEAD:AGENTS.md` 逐位元組相同**；不同就停下來問，不要自己選一份
+- **懷疑雲端硬碟把檔案倒回舊版時，跑 `python tools/check-drive-revert.py`**（不帶參數＝掃所有同層專案，約一分鐘；只讀不寫）。它抓三種長相：新版被擠成 ` (1)`（D1）、檔名不變但內容退回某次 commit 之前——常混著幾行新改動，看起來像一般未提交修改（R1／R2）、`.git` 跟著一起倒回而 `git status` 看似乾淨（G1／G2）。**以 git HEAD 為準**：被回溯的追蹤檔一律 `git checkout HEAD -- <檔>` 再補回真正的新改動，不要憑檔名或修改時間猜哪份新（2026-12-10 實例：`(1)` 版反而是舊的）。豁免寫進該 repo 根目錄的 `.revert-ok`（路徑前綴，`#` 後**必附理由**）。git 管不到的未追蹤檔（`output/`、`.mcp.json`）只換內容不換檔名時查不出來；`handoff.md` 只能間接比對 Obsidian（H1，警告）
 - 掃雲端硬碟同步殘留時，**`slides-staff-share/ep01/DEMO/` 底下的 `(1)`／`(2)`／`(3)` 檔是示範素材、不是殘留**——已被 `.gitignore` 排除、含真實學籍資料，不要順手清
 - **`CLAUDE.md` 橋接檔不要刪**。Claude Code 已能原生讀 `AGENTS.md`，但那是**二選一**不是兩份都讀：有 `CLAUDE.md` 就完全不碰 `AGENTS.md`。留著 import 不會讀兩次，且有四種場合原生讀不到（Amazon Bedrock、telemetry 停用、`disableAllHooks`／`allowManagedHooksOnly`、安裝或升級後的第一個 session）——跨電腦跨 Agent 正是本專案的承諾，不能賭
 - **`CLAUDE.md` 只放一行 `@AGENTS.md`，不要再往裡面加內容**。Claude 專屬規範一律寫在 `AGENTS.md` 末尾的〈Claude Code 專屬〉一節（沒有就不設這節）——規範只有一處，那四種場合也靠 import 照樣載到。2026-10-04 全 `agents/` 已改成這個形式。專案若有「四家對等」之類的規則，要寫明〈Claude Code 專屬〉一節是例外
