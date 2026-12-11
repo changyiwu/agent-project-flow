@@ -98,6 +98,29 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
    乾淨就在回報寫一行「✅ 檢查通過（跑了哪幾支）」，**不要貼整份輸出**；有命中才逐條列出，
    問使用者「這次一起修，還是先記進 handoff 下次處理？」——不可擅自修完混進這次的 commit。
 
+   **📦 技能副本驗證（改動碰到 `skills/` 才跑，選用）**：專案的 `skills/` 是全域技能的正本，改了卻沒同步，
+   各家 Agent 載到的仍是舊版。這裡只**提醒**，不代為同步、不擋收工。
+   驗證腳本是全域技能 `skill-sync` 帶的 `verify-copies.ps1`（選用，<https://github.com/changyiwu/agent-skill-sync>），
+   四家目錄都要找，用第一個找到的；專案自己就有 `skills/skill-sync/verify-copies.ps1` 時用專案那份：
+
+   ```powershell
+   $roots = @(
+     (Join-Path $HOME '.claude' 'skills'), (Join-Path $HOME '.agents' 'skills'),
+     (Join-Path $HOME '.config' 'opencode' 'skills'), (Join-Path $HOME '.gemini' 'config' 'skills')
+   )
+   $v = @((Join-Path 'skills' 'skill-sync' 'verify-copies.ps1')) +
+        @($roots | ForEach-Object { Join-Path $_ 'skill-sync' 'verify-copies.ps1' }) |
+        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+   if ($v) { pwsh -NoProfile -File $v -Source . } else { '略過：這台沒裝 skill-sync' }
+   ```
+
+   - 找不到腳本 → 回報寫「技能副本：略過（沒裝 skill-sync）」，不中斷收工
+   - 全部一致 → 回報寫一行，不貼輸出
+   - 有不一致（結束碼 1，那是驗證結果，不是工具壞掉）→ 回報列出是哪幾個技能，提醒使用者說「**同步技能**」。
+     **不可在收工裡自己複製副本**——同步要先讓 git 確認來源可信，那是 `skill-sync` 的工作；
+     比對規則也只在那支腳本裡，這裡不重複一份
+   - 它只比這台電腦的副本，別台要在那台跑才知道；這句不必每次寫進回報
+
    **🚧 刪除閘門（擬訊息之前先過這關）**：`git status --short` 裡凡是 `D`（刪除），**逐條**自問
    「這是這個 session 刻意刪的嗎？」——**不是就停下來問使用者，不可放行**。
    - 刪除項要**單獨列一段**給使用者看，不可混在變動清單裡跟著批次點頭。清單一長，`D` 最容易被滑過去
@@ -127,6 +150,7 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
 ✅ L1 本地：AGENTS.md 進度已更新、handoff.md 已改寫（更新者：<Agent> @ <電腦名>）
 ✅ L2 GitHub：<repo> 已 commit + push（<commit 標題>）
 🔍 檢查：<✅ 通過（check-skills／check-deps／check-platform）｜❌ 命中 N 處，已修／記進 handoff｜改動沒碰到相關檔案，未跑｜略過（找不到檢查器）>
+📦 技能副本：<✅ 與來源一致（N 份）｜⚠️ N 份未同步（<技能名>），說「同步技能」｜改動沒碰到 skills/，未跑｜略過（沒裝 skill-sync）>
 ✅ L3 Obsidian：專案工作流程.md 已補紀錄
 ⚠️ 手動處理：<例：本次新增了 ~/.xxx_api_key，另一台電腦要手動建>
 ```
@@ -140,6 +164,7 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
 - ❌ commit message 寫「更新」、「修改」這種沒資訊的字
 - ❌ 自動 add untracked 的新檔或敏感檔（要使用者確認）
 - ❌ 把沒逐條確認過的刪除（`D`）commit 出去——尤其 `D AGENTS.md`／`D CLAUDE.md`，那通常是雲端硬碟同步殘留、不是你刪的（見步驟 5 的刪除閘門）
+- ❌ 技能副本驗證報不一致時，在收工裡自己把副本複製過去（步驟 5；只提醒，同步交給 `skill-sync`）
 - ❌ 把該寫進 Obsidian 的長篇細節塞進 handoff.md（交接檔要保持一頁內讀完）
 - ❌ 在 `AGENTS.md` 開「最近進度」之類的逐次紀錄區塊，或往裡面寫決策理由（藍圖只放長期有效的東西，否則每個 session 都要重讀一份越長越肥的流水帳）
 - ❌ 把上一版 handoff 的「⚠️ 注意事項」原封不動抄進新版（步驟 4 必須逐條分流；常設的坑要升級進 `AGENTS.md` 並從 handoff 刪掉）
