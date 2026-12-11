@@ -81,10 +81,17 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
    |---|---|---|
    | `skills/`、`.agents/skills/`、`.claude/skills/` 底下任何檔案 | `python <tools>/check-skills.py .` | 約 4 秒 |
    | 任何文字檔：`.md`、程式檔（`.py`／`.ps1`／`.psm1`／`.sh`／`.js`／`.mjs`／`.cjs`／`.ts`／`.cmd`／`.bat`）、設定與文字檔（`.json`／`.yaml`／`.yml`／`.toml`／`.txt`／`.html`） | `python <tools>/check-deps.py .` | 約 10 秒 |
+   | `.md`／`.py`／`.ps1`／`.psm1`／`.sh`／`.js`／`.mjs`／`.json`／`.yaml`／`.yml`／`.toml`／`.txt` | `python <tools>/check-platform.py .` | 不到 1 秒 |
 
-   第二列就是 `check-deps.py` 實際會掃的副檔名（工具裡的 `TEXT_SUFFIXES`）——只動圖片、音訊等二進位檔才不必跑。
+   第二、三列就是 `check-deps.py`、`check-platform.py` 各自實際會掃的副檔名（工具裡的 `TEXT_SUFFIXES`）——只動圖片、音訊等二進位檔才不必跑。
+   `check-platform.py` 刻意不掃 `.cmd`／`.bat`（整個檔就是 Windows 專屬）。
 
-   **⚠️ 兩支都只掃 git 追蹤中的檔案**。範圍內有這次新增的檔案（`git status --short` 的 `??`）時，
+   **`check-platform.py` 只逐條列這次改動範圍內的命中**。它掃的是整個專案，而不少專案帶著還沒清的舊命中；
+   把輸出的命中依檔名對回上面的改動範圍：範圍內的照下面的規則逐條列出並詢問，
+   範圍外的只在回報寫一句「另有 N 處既有命中未處理」，不逐條列、不問。
+   它有命中時結束碼是 1，那不是工具壞掉。
+
+   **⚠️ 三支都只掃 git 追蹤中的檔案**。範圍內有這次新增的檔案（`git status --short` 的 `??`）時，
    先把確定要收進這次 commit 的新檔 `git add`（不明的新檔照步驟 8 先問使用者），**再**跑檢查——
    否則新技能、新腳本根本沒被掃到，卻會印出「通過」。有新檔因為還沒確認而沒 add，就在回報註明「未掃：<檔名>」。
 
@@ -119,7 +126,7 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
 ```
 ✅ L1 本地：AGENTS.md 進度已更新、handoff.md 已改寫（更新者：<Agent> @ <電腦名>）
 ✅ L2 GitHub：<repo> 已 commit + push（<commit 標題>）
-🔍 檢查：<✅ 通過（check-skills／check-deps）｜❌ 命中 N 處，已修／記進 handoff｜改動沒碰到相關檔案，未跑｜略過（找不到檢查器）>
+🔍 檢查：<✅ 通過（check-skills／check-deps／check-platform）｜❌ 命中 N 處，已修／記進 handoff｜改動沒碰到相關檔案，未跑｜略過（找不到檢查器）>
 ✅ L3 Obsidian：專案工作流程.md 已補紀錄
 ⚠️ 手動處理：<例：本次新增了 ~/.xxx_api_key，另一台電腦要手動建>
 ```
