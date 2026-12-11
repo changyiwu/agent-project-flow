@@ -6,7 +6,7 @@
     python tools/check-deps.py <路徑> [路徑…]  # 只掃指定的專案
 
 規則（政策見 AGENTS.md〈工作約定〉的跨 repo 依賴一條）：
-  1. 用路徑直接指到別的 repo（`../media-short-film/…`、`agents/<repo>/…`）——別人的電腦上沒有那個資料夾
+  1. 用路徑直接指到別的 repo（`../media-short-film/…`、`agents/<repo>/…`）——別人的電腦上沒有那個資料夾  # deps-ok: 說明文字裡的範例，不是依賴
   2. 程式碼在家目錄找全域技能時只找 Claude Code 一家（`~/.claude/skills/<技能>`），其他三家 Agent 裝了也找不到
   3. 用到別的 repo 的全域技能，README 卻沒附那個 repo 的安裝網址
   4. 用到的技能不在基本必裝 repo（BASE_REPOS）裡，README 卻沒標成選用

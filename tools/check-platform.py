@@ -207,6 +207,9 @@ def read_allowlist(root: Path):
 
     列在這裡的檔案**整份跳過**，含 BOM 檢查。**跳掉幾處會印在總結裡**——
     豁免必須看得見，否則就變成偷偷關掉檢查。
+
+    以 `/` 結尾的項目是資料夾前綴，底下所有檔案一起豁免。只給整包第三方程式碼用
+    （例如 vendored 的上游專案）：逐檔列會在上游更新、新增檔案時漏掉。
     """
     f = root / ".platform-ok"
     if not f.is_file():
@@ -261,7 +264,8 @@ def scan_repo(root: Path):
             untracked += 1
             continue
 
-        if rel.as_posix() in allow:
+        posix = rel.as_posix()
+        if posix in allow or any(e.endswith("/") and posix.startswith(e) for e in allow):
             files_allowed += 1
             continue
 
