@@ -70,6 +70,21 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
 
 5. `git status --short` 看變動 → 擬**繁體中文** commit 訊息（標題：動詞＋對象；正文 3-5 條 bullet 描述變動＋為什麼）→ **給使用者過目，點頭再 commit**
 
+   **🔍 依改動跑檢查（擬訊息之前，選用，維護者環境才有）**：檢查器在 `agent-project-flow/tools/`——
+   專案本身就是 `agent-project-flow` 時在 `tools/`，否則在專案根的同層 `../agent-project-flow/tools/`。
+   找不到就跳過，回報寫一句「檢查：略過（找不到檢查器）」，不中斷收工。
+   改動範圍＝`git status --short` 列出的檔案，加上還沒推的 commit 動過的檔案
+   （`git diff --name-only '@{u}..HEAD'`，**整串**包單引號——只包 `'@{u}'` 的話 PowerShell 會把後面的 `..` 當運算子、git 收到壞參數；沒有上游就只看前者）。
+   **只掃這個專案**（路徑給 `.`），依範圍決定跑哪支，都沒碰到就一支都不跑：
+
+   | 改動碰到 | 跑 | 單一專案耗時 |
+   |---|---|---|
+   | `skills/`、`.agents/skills/`、`.claude/skills/` 底下任何檔案 | `python <tools>/check-skills.py .` | 約 4 秒 |
+   | `README.md`、任何 `SKILL.md`，或程式檔（`.py`／`.ps1`／`.sh`／`.js`／`.mjs`） | `python <tools>/check-deps.py .` | 約 10 秒 |
+
+   乾淨就在回報寫一行「✅ 檢查通過（跑了哪幾支）」，**不要貼整份輸出**；有命中才逐條列出，
+   問使用者「這次一起修，還是先記進 handoff 下次處理？」——不可擅自修完混進這次的 commit。
+
    **🚧 刪除閘門（擬訊息之前先過這關）**：`git status --short` 裡凡是 `D`（刪除），**逐條**自問
    「這是這個 session 刻意刪的嗎？」——**不是就停下來問使用者，不可放行**。
    - 刪除項要**單獨列一段**給使用者看，不可混在變動清單裡跟著批次點頭。清單一長，`D` 最容易被滑過去
@@ -98,6 +113,7 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
 ```
 ✅ L1 本地：AGENTS.md 進度已更新、handoff.md 已改寫（更新者：<Agent> @ <電腦名>）
 ✅ L2 GitHub：<repo> 已 commit + push（<commit 標題>）
+🔍 檢查：<✅ 通過（check-skills／check-deps）｜❌ 命中 N 處，已修／記進 handoff｜改動沒碰到相關檔案，未跑｜略過（找不到檢查器）>
 ✅ L3 Obsidian：專案工作流程.md 已補紀錄
 ⚠️ 手動處理：<例：本次新增了 ~/.xxx_api_key，另一台電腦要手動建>
 ```
