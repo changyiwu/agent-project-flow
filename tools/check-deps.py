@@ -11,7 +11,7 @@
   3. 用到別的 repo 的全域技能，README 卻沒附那個 repo 的安裝網址
   4. 用到的技能不在基本必裝 repo（BASE_REPOS）裡，README 卻沒標成選用
 
-跟 check-platform.py 一樣：不會遇到第一個命中就停、只掃 git 追蹤中的檔案、豁免要看得見。
+不會遇到第一個命中就停、只掃 git 追蹤中的檔案、豁免要看得見。
 豁免兩種：repo 根目錄的 `.deps-ok`（一行一個檔案路徑，或 `skill:<技能名>`），以及行內 `deps-ok` 註解。
 """
 
@@ -47,7 +47,7 @@ OPTIONAL = re.compile(r"選用|選配|選裝|可選|optional", re.I)
 SEP = r"""['"]?\s*[\\/,]+\s*['"]?"""
 # 規則 2：家目錄底下的 .claude/skills/<名>。專案內的 `.claude/skills/` 入口不算（沒有家目錄錨點）
 HOME_CLAUDE = re.compile(
-    r"(~|\$HOME|USERPROFIL[E]|home\(\)|expanduser)[^\n]{0,40}?"   # [E] 拆字：免得 check-platform 把這行當成用了 Windows 環境變數
+    r"(~|\$HOME|USERPROFIL[E]|home\(\)|expanduser)[^\n]{0,40}?"
     r"\.claude" + SEP + "skills" + SEP + r"([A-Za-z0-9._-]+)")
 OTHER_AGENT_DIRS = re.compile(r"\.agents" + SEP + r"skills|opencode|\.gemini|\.codex")
 

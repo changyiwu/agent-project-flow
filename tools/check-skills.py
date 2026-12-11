@@ -24,7 +24,7 @@
   A3  放在 `skills/` 卻沒有任何一台電腦裝過（還沒同步，或其實該是專案級）
   A4  `skills/` 底下的資料夾名與 frontmatter name 不同（skill-sync 支援改名安裝，只提醒）
 
-跟 check-platform.py、check-deps.py 一樣：只掃 git 追蹤中的檔案、不會遇到第一個命中就停、豁免要看得見。
+跟 check-deps.py 一樣：只掃 git 追蹤中的檔案、不會遇到第一個命中就停、豁免要看得見。
 豁免：repo 根目錄的 `.skills-ok`，一行一個技能名，`#` 後面寫理由（沒寫理由本身算違規）。
 只用標準函式庫（frontmatter 自己解析），換到沒裝 PyYAML 的電腦也能跑。
 """
