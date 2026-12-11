@@ -100,6 +100,7 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
 
    **📦 技能副本驗證（改動碰到 `skills/` 才跑，選用）**：專案的 `skills/` 是全域技能的正本，改了卻沒同步，
    各家 Agent 載到的仍是舊版。這裡只**提醒**，不代為同步、不擋收工。
+   這是補漏用的（改了技能卻忘了同步就收工），只驗本專案；「別台改過、這台副本沒跟上」由開工那一步驗所有同層專案。
    驗證腳本是全域技能 `skill-sync` 帶的 `verify-copies.ps1`（選用，<https://github.com/changyiwu/agent-skill-sync>），
    四家目錄都要找，用第一個找到的；專案自己就有 `skills/skill-sync/verify-copies.ps1` 時用專案那份：
 

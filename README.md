@@ -8,7 +8,7 @@
 | 技能 | 口令 | 做什麼 |
 |------|------|--------|
 | `project-init` | 「初始化專案」 | 為專案建立藍圖（AGENTS.md）＋交接檔（handoff.md）＋Claude Code 橋接檔（CLAUDE.md）＋說明文件（README.md），有 GitHub 就順便建 repo（會問你要公開還是私有），有 Obsidian 就建詳細筆記 |
-| `project-startup` | 「開工」 | 讀藍圖＋交接檔，回報上次做到哪（含「上次在哪台電腦收工」）、git 狀態、建議下一步 |
+| `project-startup` | 「開工」 | 讀藍圖＋交接檔，回報上次做到哪（含「上次在哪台電腦收工」）、git 狀態、這台的全域技能副本有沒有跟上來源（選用，要裝 `skill-sync`）、建議下一步 |
 | `project-shutdown` | 「收工」 | 更新藍圖進度、改寫交接檔、git commit + push、詳細紀錄寫進 Obsidian |
 
 ## 三個層級：工具裝到哪，技能就做到哪
