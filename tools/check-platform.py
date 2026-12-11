@@ -30,7 +30,7 @@ LINE_RULES = [
     (re.compile(r"\.venv[\\/]+(Scripts|bin)[\\/]+"), "寫死 venv 路徑（Scripts / bin 兩平台不同）"),
     # 上一條只抓得到「.venv 緊接其下一層」的字面。實測 media-voice-clone 與 teach-file-toolkit 都是把
     # venv 根目錄放進變數、再接下一層的直譯器路徑，整個逃過檢查——所以要獨立抓後半段。
-    (re.compile(r"[\\/'\"]+(Scripts)[\\/]+(python|pip)"), "寫死直譯器子目錄（mac 是 bin/python）"),
+    (re.compile(r"[\\/'\"]+(Scripts)[\\/]+(python|pip)"), "寫死直譯器子目錄（mac 是 bin/python）"),   # 標籤與 INTERPRETER_LABEL 同步
     (re.compile(r"\$env:COMPUTERNAM[E]"), "用了 COMPUTERNAME（macOS 是空字串且不報錯）"),
     (re.compile(r"\$env:(LOCALAPPDATA|APPDATA|USERPROFILE|PROGRAMFILES|PROGRAMDATA|SYSTEMROOT)"),
      "用了 Windows 專屬環境變數（macOS 是 $null，Join-Path 會組出錯的路徑）"),
@@ -89,6 +89,17 @@ PS_REGEX_SHAPE = re.compile(r"\[[^\]\n]{3,}\]|\{\d+(?:,\d*)?\}")
 # 而逐行規則看不到那層 guard）。用行內標記而不是整檔豁免，才不會連同一個檔案裡
 # 未來新增的真問題一起蓋掉。寫法：在該行加註解 `platform-ok: <理由>`。
 INLINE_OK = re.compile(r"platform-ok")
+
+# 同一行兩平台都寫了：`"Scripts/python.exe" if os.name == "nt" else "bin/python"` 這種三元式
+# 已經是正解，卻會命中「寫死直譯器子目錄」。同一行同時出現 mac 那一側的 bin 直譯器就靜音，
+# 跟「已配對的平台區塊」同一個道理，數量一樣算進靜音。實測一次清掉 6 個 repo 的 16 處誤報。
+BOTH_PLATFORMS = re.compile(r"bin[\\/]+(python|pip)")
+INTERPRETER_LABEL = "寫死直譯器子目錄（mac 是 bin/python）"
+
+# PowerShell 的整行註解不會被執行，等同散文（見 code_lines 的「散文不檢查」）。
+# 只對 PS_LINE_RULES（整串字面的反斜線）放行：那條規則沒有錨點，註解裡提到
+# `configs\profile.cmd`、`torch\lib` 這種檔名就會中。LINE_RULES 仍照掃。
+PS_COMMENT = re.compile(r"^\s*#")
 
 # 區塊豁免：教學文件常寫成「Windows 一塊、macOS 一塊」，Windows 那塊的平台專屬寫法
 # 是刻意的。這種情形**不可以**要求作者在程式碼裡加行內 `platform-ok` 註解——那些區塊是
@@ -282,7 +293,7 @@ def scan_repo(root: Path):
             for pattern, label in LINE_RULES:
                 if pattern.search(line):
                     hit_here = True
-                    if silent:
+                    if silent or (label == INTERPRETER_LABEL and BOTH_PLATFORMS.search(line)):
                         muted += 1
                     else:
                         findings.append((rel, lineno, label))
@@ -290,7 +301,7 @@ def scan_repo(root: Path):
             # PowerShell 專屬規則。已經被上面抓到的行就不再報一次——那條路徑規則
             # 是這條的子集（`$變數\檔名` 一定也是「反斜線接路徑字元」），同一行報兩次
             # 只是把數字灌水，對修的人沒有多給任何資訊。
-            if not is_ps or hit_here:
+            if not is_ps or hit_here or PS_COMMENT.match(line):
                 continue
             if PS_REGEX_OPS.search(line) or PS_REGEX_SHAPE.search(line):
                 continue
@@ -345,7 +356,7 @@ def main(argv):
     if sum_allowed:
         print(f"\n🔇 整檔豁免 {sum_allowed} 個檔案（.platform-ok）")
     if sum_muted:
-        print(f"🔇 靜音 {sum_muted} 處命中（platform-ok 行內標記 ＋ 已配對的平台區塊）")
+        print(f"🔇 靜音 {sum_muted} 處命中（platform-ok 行內標記 ＋ 已配對的平台區塊 ＋ 同一行兩平台都寫）")
     if sum_untracked:
         print(f"🔇 跳過 {sum_untracked} 個未進版控的檔案（git ls-files 之外）")
     if clean:
