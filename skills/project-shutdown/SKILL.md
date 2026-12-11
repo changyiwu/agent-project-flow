@@ -80,7 +80,13 @@ description: 收工同步助手（三層級自動偵測）。當使用者說「�
    | 改動碰到 | 跑 | 單一專案耗時 |
    |---|---|---|
    | `skills/`、`.agents/skills/`、`.claude/skills/` 底下任何檔案 | `python <tools>/check-skills.py .` | 約 4 秒 |
-   | `README.md`、任何 `SKILL.md`，或程式檔（`.py`／`.ps1`／`.sh`／`.js`／`.mjs`） | `python <tools>/check-deps.py .` | 約 10 秒 |
+   | 任何文字檔：`.md`、程式檔（`.py`／`.ps1`／`.psm1`／`.sh`／`.js`／`.mjs`／`.cjs`／`.ts`／`.cmd`／`.bat`）、設定與文字檔（`.json`／`.yaml`／`.yml`／`.toml`／`.txt`／`.html`） | `python <tools>/check-deps.py .` | 約 10 秒 |
+
+   第二列就是 `check-deps.py` 實際會掃的副檔名（工具裡的 `TEXT_SUFFIXES`）——只動圖片、音訊等二進位檔才不必跑。
+
+   **⚠️ 兩支都只掃 git 追蹤中的檔案**。範圍內有這次新增的檔案（`git status --short` 的 `??`）時，
+   先把確定要收進這次 commit 的新檔 `git add`（不明的新檔照步驟 8 先問使用者），**再**跑檢查——
+   否則新技能、新腳本根本沒被掃到，卻會印出「通過」。有新檔因為還沒確認而沒 add，就在回報註明「未掃：<檔名>」。
 
    乾淨就在回報寫一行「✅ 檢查通過（跑了哪幾支）」，**不要貼整份輸出**；有命中才逐條列出，
    問使用者「這次一起修，還是先記進 handoff 下次處理？」——不可擅自修完混進這次的 commit。
