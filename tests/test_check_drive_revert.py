@@ -281,6 +281,54 @@ class GitConfig(Base):
         self.assertIn("❌ G5", out)
 
 
+class GitCopies(Base):
+    """G6：.git 裡沒造成損壞的 ` (n)` 副本。"""
+
+    def setUp(self):
+        super().setUp()
+        self.root = self.repo("p", {"a.md": V1}, commit=True)
+        self.git_path = self.root / ".git"
+
+    def check(self):
+        errs, warns = [], []
+        dr.check_objects(self.root, errs, warns)
+        dr.check_config(self.root, errs)
+        dr.check_git_copies(self.root, errs, warns)
+        return [c for c, _, _ in errs], {rel: msg for c, rel, msg in warns if c == "G6"}
+
+    def test_healthy_repo(self):
+        self.assertEqual(self.check(), ([], {}))
+
+    def test_identical_different_and_only_copy(self):
+        config = (self.git_path / "config").read_bytes()
+        write(self.git_path, {"config (1)": config, "config (2)": config + b"# old\n", "opencode (1)": "id\n"})
+        errs, got = self.check()
+        self.assertEqual(errs, [])
+        self.assertIn("可直接刪", got[".git/config (1)"])
+        self.assertIn("內容不同", got[".git/config (2)"])
+        self.assertIn("改回原名", got[".git/opencode (1)"])
+
+    def test_object_copies(self):
+        oid = git(self.root, "rev-parse", "HEAD")
+        data = (self.git_path / "objects" / oid[:2] / oid[2:]).read_bytes()
+        folder = f"objects/{oid[:2]} (1)"
+        write(self.git_path, {f"{folder}/{oid[2:]}": data})
+        self.assertIn("可直接刪", self.check()[1][f".git/{folder}"])
+        git(self.root, "repack", "-a", "-d", "-q")  # 原檔進了 pack，照樣算有
+        self.assertIn("可直接刪", self.check()[1][f".git/{folder}"])
+        write(self.git_path, {f"{folder}/{'0' * 38}": "x"})
+        self.assertIn("1 個檔原位沒有", self.check()[1][f".git/{folder}"])
+
+    def test_not_reported_twice(self):
+        (self.git_path / "config").rename(self.git_path / "config (1)")
+        self.assertEqual(self.check(), (["G5"], {}))
+        (self.git_path / "config (1)").rename(self.git_path / "config")
+        oid = git(self.root, "rev-parse", "HEAD^{tree}")
+        folder = self.git_path / "objects" / oid[:2]
+        folder.rename(folder.with_name(f"{oid[:2]} (1)"))
+        self.assertEqual(self.check(), (["G4"], {}))
+
+
 class Handoff(RepoCase):
     def test_max_date_ignores_future_dates(self):
         self.assertEqual(dr.max_date("2026-01-05 與 2026-03-01，下次 2027-01-01", "2026-06-30"), "2026-03-01")

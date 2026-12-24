@@ -26,13 +26,13 @@
   G1  reflog 最後一筆與 HEAD 不同（`.git` 被倒回）
   G2  本機分支落後或分岔於 GitHub
   G4  `.git/objects/` 有 ` (n)` 副本，而且 git 需要的物件在原位找不到
-      （有副本但不缺物件就不報；只有出現可疑副本時才跑 git fsck）
+      （只有出現可疑副本時才跑 git fsck）
   G5  `.git/config` 不見了，或目前分支沒有對應的遠端分支而 `config (n)` 副本裡有
-      （其他情況的 `config (n)` 多半是舊的，不報）
   E0  `.revert-ok` 的豁免沒寫理由
 警告（不影響結束代碼）：
   R3  git 追蹤中的檔案從工作區消失
   G3  本機領先 GitHub（還沒推）
+  G6  `.git` 裡其他的 ` (n)` 副本：目前沒造成損壞，但要清掉
   H1  handoff.md 內文最新日期比 Obsidian 專案筆記舊（批次改筆記也會觸發，看過再判斷）
   C1  （--history）commit 把檔案改回更早的版本
 
@@ -40,6 +40,7 @@
 修法提示：被回溯的追蹤檔 `git checkout HEAD -- <檔>`（先確認沒有要留的新改動）；
           G4 把物件從副本複製回原位再重跑一次（補回一個，才看得到它底下還缺什麼）；
           G5 先比對兩份 config，再把對的那份複製成 `.git/config`；
+          G6 照訊息刪除或改回原名，動手前先備份到雲端硬碟外；
           只剩 ` (n)` 的未追蹤檔改回原名；與正常檔名版本 hash 相同的直接刪。
 只用標準函式庫。這支只讀不寫，不會動任何檔案。
 """
@@ -331,6 +332,47 @@ def check_config(root, errs):
             return
 
 
+# ---------- G6：.git 裡其他的 (n) 副本 ----------
+
+def check_git_copies(root, errs, warns):
+    """要在 G4、G5 之後跑：已經報過的不重複報。"""
+    gitdir = root / ".git"
+    if not gitdir.is_dir():
+        return
+    reported = [rel for code, rel, _ in errs if code == "G4"]
+    config_bad = any(code == "G5" for code, _, _ in errs)
+    found = []
+    for dirpath, dirnames, filenames in os.walk(gitdir):
+        found += [Path(dirpath) / n for n in dirnames + filenames if DUP_RE.search(n)]
+        dirnames[:] = [d for d in dirnames if not DUP_RE.search(d)]
+    for f in sorted(found):
+        rel = f.relative_to(root).as_posix()
+        base = f.with_name(DUP_RE.sub("", f.name))
+        if any(r == rel or r.startswith(rel + "/") for r in reported) or (config_bad and base.name == "config"):
+            continue
+        files = [p for p in f.rglob("*") if p.is_file()] if f.is_dir() else [f]
+        lost = differ = 0
+        for p in files:
+            orig = base / p.relative_to(f) if f.is_dir() else base
+            oid = re.fullmatch(r"\.git/objects/([0-9a-f]{2})/([0-9a-f]{38}|[0-9a-f]{62})",
+                               orig.relative_to(root).as_posix())
+            if oid:  # 物件在 pack 裡也算有
+                if git(root, "cat-file", "-e", oid[1] + oid[2], raw=True).returncode != 0:
+                    lost += 1
+            elif not orig.is_file():
+                lost += 1
+            elif sha256(orig) != sha256(p):
+                differ += 1
+        if differ:
+            msg = "與原檔內容不同 → 比對後再決定留哪一份"
+        elif lost:
+            msg = "原檔不見了，這是唯一一份 → 改回原名" if not f.is_dir() else \
+                f"裡面有 {lost} 個檔原位沒有 → 先搬回 {base.name}/ 再刪"
+        else:
+            msg = "內容原位都有 → 可直接刪"
+        warns.append(("G6", rel, msg))
+
+
 # ---------- H1：handoff.md 對照 Obsidian ----------
 
 def max_date(text, today):
@@ -422,6 +464,7 @@ def main(argv):
         check_git_dir(root, offline, errs, warns)
         check_objects(root, errs, warns)
         check_config(root, errs)
+        check_git_copies(root, errs, warns)
         check_handoff(root, notes, today, warns)
         if hist_days:
             check_committed(root, hist_days, warns)
