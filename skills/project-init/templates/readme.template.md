@@ -17,7 +17,7 @@
 
 ## 開始之前
 
-- 先讀 [AGENTS.md](AGENTS.md)（專案藍圖：目標、資料夾結構、工作約定），再讀 `handoff.md`（上次做到哪，不進 git）。
+- 先讀 [AGENTS.md](AGENTS.md)（專案藍圖：目標、專案規則、工作約定），再讀 `handoff.md`（上次做到哪，不進 git）。
 
 ## 需要的環境
 
