@@ -13,6 +13,8 @@
 
 **選用：技能副本驗證**。開工會比對這台所有同層專案的全域技能副本與來源，收工在改動碰到 `skills/` 時比對本專案的；兩者用的都是 [`skill-sync`](https://github.com/changyiwu/agent-skill-sync) 技能帶的 `verify-copies.ps1`。沒裝 `skill-sync` 就略過這一步並在報告註明，其餘流程不受影響。
 
+**通用約定**。開工還會帶進一組每個專案都一樣的約定（雲端硬碟上的專案以 git 為準、文字檔存成 UTF-8 無 BOM、藍圖檔名與 `CLAUDE.md` 橋接、技能放哪裡…），所以各專案的 `AGENTS.md` 只要寫自己的規則。內容在 `skills/project-startup/SKILL.md` 的〈通用約定〉一節，不合用可以直接改。
+
 ## 三個層級：工具裝到哪，技能就做到哪
 
 這三個技能會**自動偵測**你的工具鏈，不用選版本：
