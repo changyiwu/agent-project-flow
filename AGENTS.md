@@ -11,7 +11,7 @@
 
 <!-- 目前無固定時程 -->
 
-## 目標與路線圖
+## 待辦
 
 - [x] 階段一：三技能成形（project-init / startup / shutdown）＋ README 說明
 - [x] 階段二：本專案自身完成初始化（AGENTS.md ＋ handoff.md ＋ git ＋ Obsidian）
@@ -51,14 +51,6 @@ agent-project-flow/
 └─ .claude/settings.local.json
 ```
 
-## 同步層級（本專案初始化至第 3 層級）
-
-| 層級 | 平台 | 位置 | 讀取時機 |
-|------|------|------|---------|
-| L1 | 本地（GDrive） | `AGENTS.md`＋`handoff.md`（不進 git，只走雲端硬碟）＋`CLAUDE.md`（橋接） | 每個 session |
-| L2 | GitHub | https://github.com/changyiwu/agent-project-flow （公開） | 指定時 |
-| L3 | Obsidian | `agent-project-flow/專案工作流程.md` | 有需要時 |
-
 ## 三個檔案的職責（依「時效性」分家，不是依「詳細程度」）
 
 | 檔案 | 時效 | 寫入方式 | 放什麼 |
@@ -73,6 +65,7 @@ agent-project-flow/
 
 ## 工作約定
 
+- 同步：GitHub `changyiwu/agent-project-flow`（公開）；Obsidian 筆記 `agent-project-flow/專案工作流程.md`。
 - 任何 Agent、任何電腦：**開工先讀 `handoff.md`，收工必更新 `handoff.md`**
 - `handoff.md` **不進 git**（含真實電腦名與本機絕對路徑），已列入 `.gitignore`，跨電腦靠雲端硬碟同步——不要把它加回版控
 - 修改共用檔案前先讀最新內容，避免覆蓋其他 Agent 的變更
