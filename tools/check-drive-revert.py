@@ -9,10 +9,11 @@
       --history N      另外檢查最近 N 天「已提交的 ABA 回溯」（C1，預設不檢查，雜訊較多）
       --vault <路徑>   Obsidian vault；不給就找同層共用資料夾旁的 `2ndbrain/`，找不到跳過 H1
 
-雲端硬碟的回溯有三種長相，本工具各有對應：
+雲端硬碟的回溯有四種長相，本工具各有對應：
   1. 新版被擠成 `X (1).md`，`X.md` 變舊版或消失                       → D1
   2. 檔名不變，內容被倒回某次 commit 之前（常混著幾行新改動）           → R1、R2、R3
   3. `.git` 跟著一起倒回，`git status` 看起來很乾淨                     → G1、G2
+  4. `.git/objects/` 的東西被擠成 `9d (1)/`，git 找不到物件、歷史讀不完整  → G4
 另外兩項是 git 管不到的地方，只能間接判斷，所以只當警告：
   handoff.md（已 gitignore）比 Obsidian 筆記舊                         → H1
   某次 commit 把檔案改回更早某版的內容（回溯被不知情地提交）            → C1
@@ -23,6 +24,8 @@
   R2  未提交的修改，少了最近某個 commit 新增的大部分行（舊版混新改動的回溯）
   G1  reflog 最後一筆與 HEAD 不同（`.git` 被倒回）
   G2  本機分支落後或分岔於 GitHub
+  G4  `.git/objects/` 有 ` (n)` 副本，而且 git 需要的物件在原位找不到
+      （有副本但不缺物件就不報；只有出現可疑副本時才跑 git fsck）
   E0  `.revert-ok` 的豁免沒寫理由
 警告（不影響結束代碼）：
   R3  git 追蹤中的檔案從工作區消失
@@ -32,6 +35,7 @@
 
 豁免：repo 根目錄的 `.revert-ok`，一行一個路徑前綴（相對 repo、用 `/`），`#` 後面寫理由。
 修法提示：被回溯的追蹤檔 `git checkout HEAD -- <檔>`（先確認沒有要留的新改動）；
+          G4 把物件從副本複製回原位再重跑一次（補回一個，才看得到它底下還缺什麼）；
           只剩 ` (n)` 的未追蹤檔改回原名；與正常檔名版本 hash 相同的直接刪。
 只用標準函式庫。這支只讀不寫，不會動任何檔案。
 """
@@ -252,6 +256,54 @@ def check_git_dir(root, offline, errs, warns):
         errs.append(("G2", ".git", f"本機 {head[:7]} 與 GitHub {remote[:7]} 分岔或本機沒有遠端那個 commit → 先 git fetch 再看"))
 
 
+# ---------- G4：.git/objects 被擠成 (n) 副本 ----------
+
+def object_copies(objects: Path):
+    """回傳 ({物件 id: 副本路徑}, [pack 副本路徑])，只收 ` (n)` 副本。"""
+    loose, packs = {}, []
+    for d in sorted(p for p in objects.iterdir() if p.is_dir()):
+        prefix = DUP_RE.sub("", d.name)
+        if prefix == "pack":
+            packs += [f for f in sorted(d.iterdir()) if d.name != "pack" or DUP_RE.search(f.name)]
+        elif re.fullmatch(r"[0-9a-f]{2}", prefix):
+            for f in sorted(d.iterdir()):
+                if d.name == prefix and not DUP_RE.search(f.name):
+                    continue
+                oid = prefix + DUP_RE.sub("", f.name)
+                if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid):
+                    loose.setdefault(oid, f)
+    return loose, packs
+
+
+def check_objects(root, errs, warns):
+    objects = root / ".git" / "objects"
+    if not objects.is_dir():
+        return
+    loose, packs = object_copies(objects)
+    # 原位（或 pack 裡）已有同一個物件的副本無害；pack 副本看原檔在不在
+    loose = {oid: f for oid, f in loose.items()
+             if git(root, "cat-file", "-e", oid, raw=True).returncode != 0}
+    packs = [f for f in packs if not (objects / "pack" / DUP_RE.sub("", f.name)).exists()]
+    if not loose and not packs:
+        return
+    # 副本裡的物件可能早就沒人用，以 fsck 回報真的缺的為準
+    r = git(root, "fsck", "--connectivity-only", "--no-dangling", "--no-progress", raw=True)
+    if r is None:
+        warns.append(("G4", ".git/objects", "有 ` (n)` 副本，但 git fsck 沒跑完，無法確認有沒有缺物件"))
+        return
+    missing = set()
+    for line in (r.stdout + b"\n" + r.stderr).decode("utf-8", errors="replace").splitlines():
+        if line.startswith("missing ") or "invalid sha1 pointer" in line:
+            missing.update(re.findall(r"\b(?:[0-9a-f]{64}|[0-9a-f]{40})\b", line))
+    for oid in sorted(missing):
+        if oid in loose:
+            errs.append(("G4", loose[oid].relative_to(root).as_posix(),
+                         f"git 找不到物件 {oid[:7]}，只剩這份副本 → 複製回 .git/objects/{oid[:2]}/{oid[2:]}，再重跑一次"))
+        else:
+            hint = f"可能在 pack 副本裡（{packs[0].name}）" if packs else "本機沒有副本"
+            errs.append(("G4", ".git/objects", f"git 找不到物件 {oid}，{hint} → 改回原名或從 GitHub 取回"))
+
+
 # ---------- H1：handoff.md 對照 Obsidian ----------
 
 def max_date(text, today):
@@ -341,6 +393,7 @@ def main(argv):
         check_dups(root, tracked, prefixes, errs)
         check_worktree(root, prefixes, errs, warns)
         check_git_dir(root, offline, errs, warns)
+        check_objects(root, errs, warns)
         check_handoff(root, notes, today, warns)
         if hist_days:
             check_committed(root, hist_days, warns)
@@ -370,7 +423,8 @@ def main(argv):
         skipped.append("C1（要檢查加 --history 天數）")
     if skipped:
         print("\n沒檢查：" + "、".join(skipped))
-    print("\n盲區：未追蹤檔（handoff.md 以外的 output/、.mcp.json 等）若只是內容被倒回、檔名沒變，查不出來。")
+    print("\n盲區：未追蹤檔（handoff.md 以外的 output/、.mcp.json 等）若只是內容被倒回、檔名沒變，查不出來；"
+          ".git 缺物件但沒留下 ` (n)` 副本也查不出來（要另跑 git fsck）。")
     if n_ex:
         print(f"🔇 豁免 {n_ex} 條（.revert-ok）")
     if clean:

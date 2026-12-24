@@ -170,6 +170,68 @@ class GitDir(Base):
         self.assertEqual(self.git_dir(self.root, offline=True), ([], []))
 
 
+class GitObjects(Base):
+    """G4：.git/objects/ 被雲端硬碟擠成 ` (n)` 副本。"""
+
+    def setUp(self):
+        super().setUp()
+        self.root = self.repo("p", {"a.md": V1}, commit=True)
+        self.commit(self.root, "v2", {"a.md": V2})
+        self.objects = self.root / ".git" / "objects"
+        self.oid = git(self.root, "rev-parse", "HEAD~1^{tree}")
+        self.dir = self.objects / self.oid[:2]
+        self.file = self.dir / self.oid[2:]
+
+    def check(self):
+        errs, warns = [], []
+        dr.check_objects(self.root, errs, warns)
+        self.assertEqual(warns, [])
+        return errs
+
+    def test_healthy_repo(self):
+        self.assertEqual(self.check(), [])
+
+    def test_folder_squeezed_into_copy(self):
+        copy = self.objects / f"{self.oid[:2]} (1)"
+        self.dir.rename(copy)
+        self.dir.mkdir()
+        hits = [(code, rel) for code, rel, _ in self.check()]
+        self.assertIn(("G4", f".git/objects/{copy.name}/{self.oid[2:]}"), hits)
+        # 照提示複製回原位就好了，副本留著不再報
+        for f in copy.iterdir():
+            (self.dir / f.name).write_bytes(f.read_bytes())
+        self.assertEqual(self.check(), [])
+
+    def test_file_squeezed_into_copy(self):
+        self.file.rename(self.dir / f"{self.oid[2:]} (1)")
+        (code, rel, msg), = self.check()
+        self.assertEqual((code, rel), ("G4", f".git/objects/{self.oid[:2]}/{self.oid[2:]} (1)"))
+        self.assertIn(self.oid[:7], msg)
+
+    def test_copy_of_an_object_nobody_needs(self):
+        write(self.root, {"tmp.txt": "沒有 commit 的內容\n"})
+        oid = git(self.root, "hash-object", "-w", "tmp.txt")
+        f = self.objects / oid[:2] / oid[2:]
+        f.rename(f.with_name(f.name + " (1)"))
+        self.assertEqual(self.check(), [])
+
+    def test_pack_squeezed_into_copy(self):
+        git(self.root, "repack", "-a", "-d", "-q")
+        self.assertEqual(self.check(), [])
+        pack, = (self.objects / "pack").glob("*.pack")
+        pack.rename(pack.with_name(f"{pack.stem} (1).pack"))
+        errs = self.check()
+        self.assertTrue(errs)
+        self.assertEqual({code for code, _, _ in errs}, {"G4"})
+        self.assertIn("pack 副本", errs[0][2])
+
+    def test_main_reports_it(self):
+        self.file.rename(self.dir / f"{self.oid[2:]} (1)")
+        code, out = self.run_main(dr, ["--offline", "--vault", self.parent / "no-vault", self.root])
+        self.assertEqual(code, 1)
+        self.assertIn("❌ G4", out)
+
+
 class Handoff(RepoCase):
     def test_max_date_ignores_future_dates(self):
         self.assertEqual(dr.max_date("2026-01-05 與 2026-03-01，下次 2027-01-01", "2026-06-30"), "2026-03-01")
