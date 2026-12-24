@@ -67,11 +67,13 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 
 8. **git 初始化**：
    ```bash
-   git init
-   git config user.email "changyiwu@gmail.com"
+   git init -b main                             # 分支一律叫 main，不靠這台電腦的 git 預設值（沒設時是 master）
+   git config user.email "252014858+changyiwu@users.noreply.github.com"   # GitHub noreply，不用個人信箱
    git config user.name "changyiwu"
    git config windows.appendAtomically false   # 僅 Windows 需要：GDrive 上跑 git 避免寫入錯誤
    ```
+
+   資料夾已經是 git repo、分支卻不叫 `main` 時不要自己改名，在回報裡提醒使用者。
 
    最後一行在 macOS 設了無效也無害，但沒必要——那是 Windows 端的 GDrive 檔案鎖問題。
 9. **建立 `.gitignore`**（GDrive 專用）：
