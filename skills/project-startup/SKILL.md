@@ -140,6 +140,7 @@ description: 開工接續助手（三層級自動偵測）。當使用者說「�
   - macOS：`rsync -a --delete --exclude node_modules --exclude dist --exclude .git --exclude output ./ <本機資料夾>/`
   - 原始檔只在雲端硬碟這份改、只在這份 commit。鏡射出去的是用完即丟的，跑出來要留的產物再複製回專案的 `output/`
   - 專案資料夾裡已經有 `node_modules/` 時不要自己刪，先問使用者
+  - 例外：套件全是純 JavaScript、沒有原生模組，而且專案的 `AGENTS.md` 明寫在專案資料夾安裝的，照專案的
 
 **檔案要在 Windows 與 macOS 都能用**
 
