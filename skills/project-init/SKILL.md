@@ -17,13 +17,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 | L2 GitHub | repo（公開／私有由使用者選） | git 版本控制＋雲端備份 | 指定才讀 |
 | L3 Obsidian | 第二大腦 vault | `專案工作流程.md`（詳細筆記） | 有需要才讀 |
 
-> **為什麼藍圖叫 `AGENTS.md`，卻還要多一個 `CLAUDE.md`？**
-> AGENTS.md 是跨 Agent 開放標準，Codex、Gemini CLI、OpenCode 會自動讀，所以專案藍圖刻意用這個檔名。
-> Claude Code 自 v2.1.277 起**能**原生讀 `AGENTS.md`，但預設是**二選一**：只要 working directory 或其上層有 `CLAUDE.md`，它就只讀 `CLAUDE.md`、完全不碰 `AGENTS.md`（[官方文件](https://code.claude.com/docs/en/memory)明載）。
-> 而且有四種場合原生讀取整個失效：Amazon Bedrock、telemetry 停用、`disableAllHooks`／`allowManagedHooksOnly`、安裝或升級後的第一個 session。
-> 所以解法仍是官方建議的橋接：建一個 `CLAUDE.md`，第一行寫 `@AGENTS.md` 把藍圖 import 進來——保留 import 不會讓藍圖被讀兩次，卻能讓上述場合也載得到。
-> 這樣藍圖仍只有一份（不會兩邊分叉），四家 Agent 都吃得到。
-> 一律用 `@` import，**不要用 symlink**：Windows 要系統管理員或開發者模式，而雲端硬碟同步 symlink 的行為在兩個平台都不可靠。
+藍圖用 `AGENTS.md`（跨 Agent 開放標準，Codex、Gemini CLI、OpenCode 自動讀）；另建只有一行 `@AGENTS.md` 的 `CLAUDE.md` 讓 Claude Code 載入同一份。Claude Code 的原生讀取在上層有 `CLAUDE.md` 等幾種場合會失效，所以橋接檔一律要建。用 `@` import，**不要用 symlink**（Windows 要管理員權限，雲端硬碟同步 symlink 也不可靠）。
 
 ## 層級偵測（初始化看「這台電腦」有什麼）
 
