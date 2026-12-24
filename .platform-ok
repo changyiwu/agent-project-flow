@@ -1,0 +1,2 @@
+# 刻意保留平台專屬寫法的檔案（check-platform.py 整份跳過），一行一個，# 後面寫理由
+tests/test_check_platform.py   # 檢查器的測試資料：每一種被禁的寫法都要寫出來，才驗得到規則有沒有抓到

@@ -1,0 +1,3 @@
+# 跨 repo 依賴檢查的豁免（check-deps.py），一行一個檔案路徑或 skill:<技能名>，# 後面寫理由
+tests/test_check_deps.py       # 檢查器的測試資料：刻意寫出指到別的 repo、只找 ~/.claude 的寫法
+tests/test_check_platform.py   # 同上；裡面示範的家目錄技能路徑會被當成「只找 Claude 一家」

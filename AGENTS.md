@@ -10,8 +10,6 @@
 
 - [ ] 新格式實跑驗證：空資料夾跑一次「初始化專案」，換了新格式的專案跑「開工」「收工」
 - [ ] macOS 與 Windows on ARM 實測：macOS 完全沒跑過；Windows on ARM 的筆電已在用，但 `platform.md`〈Windows on ARM〉仍標著尚未實機驗證，要逐條核對
-- [ ] 全 `agents/` 整理：計畫與各專案盤點在 `output/整理計畫.md`、`output/盤點/`（不進 git），各專案分三批瘦身
-- [ ] 四支檢查器補測試（目前沒有任何測試，排在整理之後）
 
 ## 專案專屬規則
 
@@ -32,6 +30,7 @@
 - `check-skills.py`：改了技能位置、名稱或描述就跑。豁免寫 `.skills-ok`（一行一個技能名）
 - `check-drive-revert.py`：懷疑雲端硬碟把檔案倒回舊版時跑，全掃約一分鐘。代號與修法在檔頭，豁免寫 `.revert-ok`（路徑前綴）
 - 公開懶人包裡給初學者用 `powershell.exe`（5.1）跑的 `.ps1` 必須帶 BOM，已列進各自的 `.platform-ok`，不要清
+- 改了檢查器就跑測試：`python -m unittest discover -s tests`（約一分鐘，只用標準函式庫）。每個測試在系統暫存資料夾建假專案，不碰真的專案；新增或修改規則時補一個對應的測試。測試檔裡刻意寫了被禁的寫法，已列進本 repo 的 `.platform-ok`、`.deps-ok`
 
 **依賴與技能放置的政策（`check-deps.py`、`check-skills.py` 執行的就是這幾條）**
 
@@ -48,7 +47,7 @@
 - commit 的作者信箱用 GitHub noreply（`252014858+changyiwu@users.noreply.github.com`），不用個人信箱
 - `slides-staff-share/ep01/DEMO/` 底下的 `(1)`／`(2)`／`(3)` 檔是示範素材，不是同步殘留，含真實學籍資料，不要清
 - 專案若有「四家 Agent 對等」之類的規則，要寫明〈Claude Code 專屬〉一節是例外
-- 家目錄的全域指示檔（`~/.claude/CLAUDE.md` 等）不在雲端硬碟，不會跟著到新電腦，每台要手動補
+- 家目錄的設定不在雲端硬碟，不會跟著到新電腦，每台要手動補：全域指示檔（`~/.claude/CLAUDE.md` 等），以及 `~/.gitconfig` 的 `user.email`（上面那個 noreply）與 `init.defaultBranch main`
 
 ## 工作約定
 
