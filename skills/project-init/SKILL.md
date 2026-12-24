@@ -62,14 +62,22 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 8. **git 初始化**：
    ```bash
    git init -b main                             # 分支一律叫 main，不靠這台電腦的 git 預設值（沒設時是 master）
-   git config user.email "252014858+changyiwu@users.noreply.github.com"   # GitHub noreply，不用個人信箱
-   git config user.name "changyiwu"
    git config windows.appendAtomically false   # 僅 Windows 需要：GDrive 上跑 git 避免寫入錯誤
+   git config --global user.name                # 這兩行只是查：commit 作者沿用這台電腦的全域設定
+   git config --global user.email
    ```
+
+   作者名稱與信箱**不要寫進這個 repo 的設定**，沿用全域的。上面兩行查出來有缺，或信箱不是 `@users.noreply.github.com` 結尾（個人信箱會跟著 commit 公開），就停下來告訴使用者，並附上用 GitHub 帳號算出來的 noreply 信箱讓他決定要不要設成全域：
+
+   ```bash
+   gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"'
+   ```
+
+   使用者同意才跑 `git config --global user.email <那個信箱>`（缺名稱時 `user.name` 用 `gh api user --jq .login`）；他要沿用原本的信箱就照舊，不要再問。
 
    資料夾已經是 git repo、分支卻不叫 `main` 時不要自己改名，在回報裡提醒使用者。
 
-   最後一行在 macOS 設了無效也無害，但沒必要——那是 Windows 端的 GDrive 檔案鎖問題。
+   `windows.appendAtomically` 那行在 macOS 設了無效也無害，但沒必要——那是 Windows 端的 GDrive 檔案鎖問題。
 9. **建立 `.gitignore`**（GDrive 專用）：
    ```
    desktop.ini
@@ -110,7 +118,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 
    然後依選擇執行（`<可見度>` 填 `--private` 或 `--public`）：
    ```bash
-   gh repo create changyiwu/<repo-name> <可見度> --source=. --push
+   gh repo create <repo-name> <可見度> --source=. --push   # 不寫帳號：建在 gh 目前登入的帳號底下
    ```
    選公開前先提醒一句：公開 repo 的內容與 commit 歷史所有人都看得到，確認沒有金鑰、個資或未公開素材再建。
 13. **回填 `AGENTS.md`**〈工作約定〉第 1 條的 GitHub 位置（`<owner>/<repo>`，並註明公開／私有）
@@ -130,7 +138,7 @@ description: 專案初始化技能（三層級自動偵測）。當使用者說�
 ```
 🏗️ 本專案初始化至第 N 層級
 ✅ L1 本地：AGENTS.md ＋ handoff.md ＋ CLAUDE.md（橋接，讓 Claude Code 也讀得到藍圖）＋ README.md
-✅ L2 GitHub：changyiwu/<repo>（私有／公開，照使用者的選擇寫）
+✅ L2 GitHub：<帳號>/<repo>（私有／公開，照使用者的選擇寫）
 ⚠️ L3 Obsidian：未建（這台電腦沒有 Obsidian MCP，之後可在有 Obsidian 的電腦說「補建第三層級」）
 ```
 
