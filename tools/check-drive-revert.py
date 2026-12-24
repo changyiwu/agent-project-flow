@@ -9,11 +9,12 @@
       --history N      另外檢查最近 N 天「已提交的 ABA 回溯」（C1，預設不檢查，雜訊較多）
       --vault <路徑>   Obsidian vault；不給就找同層共用資料夾旁的 `2ndbrain/`，找不到跳過 H1
 
-雲端硬碟的回溯有四種長相，本工具各有對應：
+雲端硬碟的回溯有五種長相，本工具各有對應：
   1. 新版被擠成 `X (1).md`，`X.md` 變舊版或消失                       → D1
   2. 檔名不變，內容被倒回某次 commit 之前（常混著幾行新改動）           → R1、R2、R3
   3. `.git` 跟著一起倒回，`git status` 看起來很乾淨                     → G1、G2
   4. `.git/objects/` 的東西被擠成 `9d (1)/`，git 找不到物件、歷史讀不完整  → G4
+  5. `.git/config` 不見或被倒回舊版，遠端設定跟著掉、push 不出去        → G5
 另外兩項是 git 管不到的地方，只能間接判斷，所以只當警告：
   handoff.md（已 gitignore）比 Obsidian 筆記舊                         → H1
   某次 commit 把檔案改回更早某版的內容（回溯被不知情地提交）            → C1
@@ -26,6 +27,8 @@
   G2  本機分支落後或分岔於 GitHub
   G4  `.git/objects/` 有 ` (n)` 副本，而且 git 需要的物件在原位找不到
       （有副本但不缺物件就不報；只有出現可疑副本時才跑 git fsck）
+  G5  `.git/config` 不見了，或目前分支沒有對應的遠端分支而 `config (n)` 副本裡有
+      （其他情況的 `config (n)` 多半是舊的，不報）
   E0  `.revert-ok` 的豁免沒寫理由
 警告（不影響結束代碼）：
   R3  git 追蹤中的檔案從工作區消失
@@ -36,6 +39,7 @@
 豁免：repo 根目錄的 `.revert-ok`，一行一個路徑前綴（相對 repo、用 `/`），`#` 後面寫理由。
 修法提示：被回溯的追蹤檔 `git checkout HEAD -- <檔>`（先確認沒有要留的新改動）；
           G4 把物件從副本複製回原位再重跑一次（補回一個，才看得到它底下還缺什麼）；
+          G5 先比對兩份 config，再把對的那份複製成 `.git/config`；
           只剩 ` (n)` 的未追蹤檔改回原名；與正常檔名版本 hash 相同的直接刪。
 只用標準函式庫。這支只讀不寫，不會動任何檔案。
 """
@@ -304,6 +308,29 @@ def check_objects(root, errs, warns):
             errs.append(("G4", ".git/objects", f"git 找不到物件 {oid}，{hint} → 改回原名或從 GitHub 取回"))
 
 
+# ---------- G5：.git/config 不見或被倒回 ----------
+
+def check_config(root, errs):
+    gitdir = root / ".git"
+    if not gitdir.is_dir():
+        return
+    copies = sorted(f for f in gitdir.iterdir() if DUP_RE.sub("", f.name) == "config" and f.name != "config")
+    if not (gitdir / "config").is_file():
+        hint = f"只剩 {'、'.join(f.name for f in copies)} → 看過內容後複製回 config" if copies else \
+            "也沒有 (n) 副本 → 重新設定 origin 與上游分支"
+        errs.append(("G5", ".git/config", f"設定檔不見了，{hint}"))
+        return
+    branch = git(root, "symbolic-ref", "--short", "HEAD")
+    key = f"branch.{branch}.merge"
+    if not branch or git(root, "config", "--local", "--get", key):
+        return
+    for f in copies:
+        if git(root, "config", "--file", str(f), "--get", key):
+            errs.append(("G5", ".git/config", f"`{branch}` 沒有對應的遠端分支，{f.name} 裡卻有 → "
+                                              "config 可能被倒回，比對後用副本還原"))
+            return
+
+
 # ---------- H1：handoff.md 對照 Obsidian ----------
 
 def max_date(text, today):
@@ -394,6 +421,7 @@ def main(argv):
         check_worktree(root, prefixes, errs, warns)
         check_git_dir(root, offline, errs, warns)
         check_objects(root, errs, warns)
+        check_config(root, errs)
         check_handoff(root, notes, today, warns)
         if hist_days:
             check_committed(root, hist_days, warns)

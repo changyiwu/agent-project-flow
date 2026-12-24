@@ -232,6 +232,55 @@ class GitObjects(Base):
         self.assertIn("❌ G4", out)
 
 
+class GitConfig(Base):
+    """G5：.git/config 不見或被倒回舊版。"""
+
+    def setUp(self):
+        super().setUp()
+        self.root = self.repo("p", {"a.md": V1}, commit=True)
+        self.config = self.root / ".git" / "config"
+        self.copy = self.root / ".git" / "config (1)"
+        self.plain = self.config.read_bytes()
+        self.tracking = self.plain + b'[branch "main"]\n\tremote = origin\n\tmerge = refs/heads/main\n'
+
+    def check(self):
+        errs = []
+        dr.check_config(self.root, errs)
+        return [(code, msg) for code, _, msg in errs]
+
+    def test_no_copy_and_no_upstream_is_fine(self):
+        self.assertEqual(self.check(), [])
+
+    def test_config_missing(self):
+        self.config.rename(self.copy)
+        (code, msg), = self.check()
+        self.assertEqual(code, "G5")
+        self.assertIn("只剩 config (1)", msg)
+        self.copy.unlink()
+        (code, msg), = self.check()
+        self.assertEqual(code, "G5")
+        self.assertIn("也沒有 (n) 副本", msg)
+
+    def test_upstream_only_in_copy(self):
+        self.copy.write_bytes(self.tracking)
+        (code, msg), = self.check()
+        self.assertEqual(code, "G5")
+        self.assertIn("config (1) 裡卻有", msg)
+
+    def test_stale_copy_is_ignored(self):
+        self.config.write_bytes(self.tracking)
+        self.copy.write_bytes(self.tracking.replace(b"main", b"master"))
+        self.assertEqual(self.check(), [])
+        self.config.write_bytes(self.plain)  # 沒有上游，但副本記的是別的分支
+        self.assertEqual(self.check(), [])
+
+    def test_main_reports_it(self):
+        self.config.rename(self.copy)
+        code, out = self.run_main(dr, ["--offline", "--vault", self.parent / "no-vault", self.root])
+        self.assertEqual(code, 1)
+        self.assertIn("❌ G5", out)
+
+
 class Handoff(RepoCase):
     def test_max_date_ignores_future_dates(self):
         self.assertEqual(dr.max_date("2026-01-05 與 2026-03-01，下次 2027-01-01", "2026-06-30"), "2026-03-01")
