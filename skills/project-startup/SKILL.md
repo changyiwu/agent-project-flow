@@ -135,6 +135,11 @@ description: 開工接續助手（三層級自動偵測）。當使用者說「�
 - `git status` 顯示有修改、`git diff HEAD` 卻是空的，只是換行差異，`git add --renormalize .` 可消除
 - 不做純大小寫改名（例如 `agents.md` 改成 `AGENTS.md`）。雲端硬碟套用不了這種改名，另一台會變成舊檔被刪、新檔落成 `AGENTS (1).md`。非改不可就分兩段：先改成暫時的名字，等雲端同步完成再改成目標名字；改名用 `git mv -f`
 - `handoff.md`、`.mcp.json`、真實電腦名、本機絕對路徑都不進 git。`.mcp.json` 每台電腦各寫一份，不沿用別台的
+- npm 套件裝在雲端硬碟外，每台電腦各裝各的，不在專案資料夾跑 `npm install`／`npm ci`。`node_modules/` 的原生模組分作業系統與 CPU 架構，跟著雲端硬碟同步到另一台就可能跑不起來（錯誤訊息像「找不到 `*-binding.*.node`」）。做法：把專案鏡射到雲端硬碟外的本機資料夾（位置每台自己定），在那裡 `npm ci`，建置、開發伺服器、測試都在那裡跑；改了原始檔就再鏡射一次，那邊的 `node_modules/` 不會被動到
+  - Windows：`robocopy . <本機資料夾> /MIR /XD node_modules dist .git output`（結束碼 0–7 都是成功）
+  - macOS：`rsync -a --delete --exclude node_modules --exclude dist --exclude .git --exclude output ./ <本機資料夾>/`
+  - 原始檔只在雲端硬碟這份改、只在這份 commit。鏡射出去的是用完即丟的，跑出來要留的產物再複製回專案的 `output/`
+  - 專案資料夾裡已經有 `node_modules/` 時不要自己刪，先問使用者
 
 **檔案要在 Windows 與 macOS 都能用**
 
