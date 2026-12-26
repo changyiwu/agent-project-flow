@@ -1,4 +1,4 @@
-"""四支檢查器測試的共用工具：載入檔名帶連字號的工具、在暫存資料夾建 git repo。
+"""五支檢查器測試的共用工具：載入檔名帶連字號的工具、在暫存資料夾建 git repo。
 
 跑法（repo 根目錄）：
     python -m unittest discover -s tests
