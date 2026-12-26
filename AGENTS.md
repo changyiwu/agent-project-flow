@@ -9,7 +9,6 @@
 ## 待辦
 
 - [ ] 新格式實跑驗證：空資料夾跑一次「初始化專案」，換了新格式的專案跑「開工」
-- [ ] 規則分層實測：在拆過 `docs/rules/` 的專案開新對話交辦一件小事，確認 Agent 真的先讀完規則檔再動手（目前只驗到它說得出該讀哪一份）
 - [ ] macOS 與 Windows on ARM 實測：macOS 完全沒跑過；Windows on ARM 的筆電已在用，但 `platform.md`〈Windows on ARM〉仍標著尚未實機驗證，要逐條核對
 
 ## 專案專屬規則
@@ -30,7 +29,7 @@
 - `check-platform.py`：改完跨平台相關的東西就跑。規則、三種豁免與自動放行的情形都在 `platform.md`，寫跨平台的路徑或 PowerShell 前先讀它。這支檢查器與各 repo 的 `.platform-ok` 不要移除：自己不用 macOS，但下載的人可能會用
 - `check-deps.py`：改完跨 repo 引用、README 安裝段或技能定位程式碼就跑。豁免寫 `.deps-ok`（`skill:<技能名>` 或檔案路徑），或行內 `deps-ok` 註解
 - `check-skills.py`：改了技能位置、名稱或描述就跑。豁免寫 `.skills-ok`（一行一個技能名）
-- `check-agents.py`：改了 `AGENTS.md` 或 `docs/rules/` 就跑，查長度、指到的檔案在不在、有沒有漏列。豁免寫 `.agents-ok`（檔案路徑）。長度門檻同時寫在工具的 `MAX_LINES`／`MAX_CHARS`、`skills/project-shutdown/SKILL.md` 與藍圖範本，要改就一起改
+- `check-agents.py`：改了 `AGENTS.md` 或 `docs/rules/` 就跑，查長度、指到的檔案在不在、有沒有漏列。豁免寫 `.agents-ok`（檔案路徑），收工技能的長度提醒也看它。長度門檻同時寫在工具的 `MAX_LINES`／`MAX_CHARS`、`skills/project-shutdown/SKILL.md` 與藍圖範本，要改就一起改
 - `check-drive-revert.py`：懷疑雲端硬碟把檔案倒回舊版時跑，全掃約一分鐘。代號與修法在檔頭，豁免寫 `.revert-ok`（路徑前綴）
 - 公開懶人包裡給初學者用 `powershell.exe`（5.1）跑的 `.ps1` 必須帶 BOM，已列進各自的 `.platform-ok`，不要清
 - 改了檢查器就跑測試：`python -m unittest discover -s tests`（約一分鐘，只用標準函式庫）。每個測試在系統暫存資料夾建假專案，不碰真的專案；新增或修改規則時補一個對應的測試。測試檔裡刻意寫了被禁的寫法，已列進本 repo 的 `.platform-ok`、`.deps-ok`
